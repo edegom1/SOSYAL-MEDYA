@@ -1,0 +1,8 @@
+<table><tr><th>#</th><th>Video</th><th>Aşama</th><th>Platformlar</th><th></th></tr>
+{% for v in videos %}<tr><td>{{ v.id }}</td><td><a href="/videos/{{ v.id }}">{{ v.filename }}</a><br><span class="muted">{{ v.created_at|dt }}</span></td>
+<td>{% set cur = STAGES.index(v.stage) if v.stage in STAGES else 0 %}
+<div class="stages">{% for s in STAGES %}<div class="{{ 'fail' if v.status=='failed' and loop.index0==cur else 'done' if loop.index0<cur or v.status in ('done','dry_run_done') else 'cur' if loop.index0==cur else '' }}">{{ STAGE_TR[s] }}</div>{% endfor %}</div>
+<span class="pill {{ 'bad' if v.status in ('failed','attention') else 'warn' if v.status=='awaiting_approval' else 'ok' if v.status in ('done','dry_run_done','scheduled') else 'acc' }}">{{ v.status }}</span>{% if v.error %}<div class="muted">{{ v.error }}</div>{% endif %}</td>
+<td>{% for p in v.pubs %}<span class="pill {{ 'ok' if p.state=='published' else 'bad' if p.state in ('failed','needs_review') else 'warn' if p.state=='awaiting_approval' else '' }}">{{ p.platform }}: {{ p.state|st }}</span> {% endfor %}</td>
+<td>{% if v.status=='failed' %}<form class="inline" method="post" action="/videos/{{ v.id }}/retry"><button class="sec">Yeniden dene</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">Henüz video yok. Klasöre video bırakın veya yukarıdan yükleyin.</td></tr>{% endfor %}</table>

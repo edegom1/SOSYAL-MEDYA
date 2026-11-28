@@ -1,0 +1,10 @@
+{% if d.st %}{% set u=d.st.understanding %}{% set ch=d.st.chosen_hook %}
+<p><b>Konu:</b> {{ u.topic }} <span class="pill {{ 'warn' if u.source=='heuristic' else 'ok' }}">{{ 'sezgisel (LLM yok, güven düşük)' if u.source=='heuristic' else 'LLM görsel analiz' }}</span> · <b>Kitle:</b> {{ u.audience.who if u.audience else '—' }}</p>
+<p><b>Seçilen kanca:</b> «{{ ch.text }}» <span class="pill acc">{{ ch.type }}</span> <span class="muted">dayanak: {{ ch.grounding }} · skor {{ ch.score }}</span></p>
+<details><summary>Tüm kanca adayları ({{ d.st.hooks|length }})</summary><table>{% for h in d.st.hooks %}<tr><td>{{ h.score }}</td><td>{{ h.type }}</td><td>{{ h.text }}</td><td class="muted">{{ h.grounding }}</td></tr>{% endfor %}</table></details>
+{% for pl,c in d.st.content.items() %}<details><summary>{{ pl|title }} metni</summary><pre>{% if c.title %}BAŞLIK: {{ c.title }}
+
+{{ c.description }}
+
+ETİKETLER: {{ c.tags|join(', ') }}{% else %}{{ c.caption }}{% endif %}</pre></details>{% endfor %}
+{% else %}<p class="muted">Strateji henüz üretilmedi.</p>{% endif %}

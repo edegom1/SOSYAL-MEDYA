@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block body %}<h2>Genel Bakış</h2>
+<div class="grid"><div class="card stat"><b>{{ stats.videos }}</b><span>video</span></div><div class="card stat"><b>{{ stats.published }}</b><span>doğrulanmış yayın</span></div><div class="card stat"><b>{{ stats.scheduled }}</b><span>takvimde</span></div><div class="card stat"><b style="color:{{ 'var(--bad)' if stats.attention else 'inherit' }}">{{ stats.attention }}</b><span>dikkat/onay bekleyen</span></div></div>
+<div class="two"><div class="card"><h3>Video yükle</h3><form class="drop" method="post" action="/upload" enctype="multipart/form-data">
+<input type="file" name="file" accept="video/*" required><br><br><input name="topic" placeholder="Konu ipucu (opsiyonel)"> <input name="keywords" placeholder="anahtar kelimeler, virgülle"><br><br><button>Yükle ve otomatik başlat</button></form>
+<p class="muted">Ya da videoyu doğrudan şu klasöre bırakın: <code>{{ watch }}</code></p></div>
+<div class="card"><h3>Kuyruk & son olaylar</h3><p>{% for k,n in queue.items() %}<span class="pill">{{ k }}: {{ n }}</span> {% endfor %}</p>
+{% for e in events %}<div class="muted" style="font-size:12px">{{ e.ts|dt }} · {{ '⚠️ ' if e.level!='info' }}{{ e.message[:140] }}</div>{% endfor %}</div></div>
+<div class="card"><h3>Otomatik analiz durumu</h3><div id="vids">{% include "_videos.html" %}</div></div>
+{% if detail %}{% set d=detail %}<div class="card"><h3>Son video — seçilen kanca ve platform metinleri</h3>{% include "_strategy_block.html" %}</div>{% endif %}
+{% if perf %}<div class="card"><h3>Son performans</h3><table><tr><th>Platform</th><th>İzlenme</th><th>Etkileşim</th></tr>{% for r in perf %}<tr><td>{{ r.platform }}</td><td>{{ r.views|int if r.views else '—' }}</td><td>{{ '%.2f%%'|format(r.engagement_rate*100) if r.engagement_rate else '—' }}</td></tr>{% endfor %}</table></div>{% endif %}
+<script>setInterval(()=>fetch('/partial/videos').then(r=>r.text()).then(h=>{const m=h;document.getElementById('vids').innerHTML=m}),6000)</script>{% endblock %}

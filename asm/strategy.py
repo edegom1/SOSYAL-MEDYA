@@ -41,7 +41,7 @@ def read_hint(path: Path) -> dict:
             except Exception as e:
                 L.warning("sidecar okunamadı %s: %s", side, e)
     if not hint["topic"]:
-        name = re.sub(r"[_\-.]+", " ", path.stem).strip()
+        name = re.sub(r"[_\-.]+", " ", re.sub(r"^[0-9a-f]{12}_", "", path.stem)).strip()
         if not re.fullmatch(r"(?i)(vid|video|img|mov|clip|dsc|pxl|screen\s?recording)?[\s\d]*", name):
             hint["topic"] = name
     return hint

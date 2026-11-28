@@ -1,0 +1,6 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Otonom Sosyal Medya Ajansı{% endblock %}</title><link rel="stylesheet" href="/static/style.css"></head><body>
+<nav><h1>🎬 AI Medya Ajansı <span class="muted">v{{ version }}</span></h1>
+{% for href,label in nav %}<a href="{{ href }}" class="{{ 'on' if (path==href or (href!='/' and path.startswith(href))) else '' }}">{{ label }}</a>{% endfor %}</nav>
+<main>{% if dry %}<div class="banner">⚠️ <b>KURU ÇALIŞTIRMA modu</b> — hiçbir platforma gerçek yayın yapılmıyor; yayınlar "yayınlanmadı (kuru çalıştırma)" olarak işaretlenir. Canlıya geçmek için hesapları bağlayıp <code>ASM_DRY_RUN=false</code> yapın.</div>{% endif %}
+{% block body %}{% endblock %}</main></body></html>

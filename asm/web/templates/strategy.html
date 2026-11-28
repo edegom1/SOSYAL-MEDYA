@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}<h2>AI Strateji Merkezi</h2>
+<div class="card"><p>Çalışma modu: {% if llm_on %}<span class="pill ok">LLM aktif (yaratıcı fikir üretimi)</span>{% else %}<span class="pill warn">LLM kapalı — fikirler yalnızca doğrulanmış trend/arama verisinden sezgisel türetilir</span>{% endif %}</p>
+<p class="muted">Kanal kimliği: {{ channel.name or '(tanımsız)' }} · niş: {{ channel.niche or '(tanımsız — Sistem Ayarları)' }} · ton: {{ channel.tone }}</p>
+<form method="post" action="/strategy/propose"><button>Yeni video fikirleri üret</button></form></div>
+<div class="card"><h3>Öğrenilen kanca tipi sapmaları (kendi verinizden; boşsa yeterli veri yok)</h3>{% for k,v in hooks.items() %}<span class="pill {{ 'ok' if v>0 else 'bad' }}">{{ k }}: {{ '%+.2f'|format(v) }}</span> {% else %}<span class="muted">Henüz yeterli ölçüm yok.</span>{% endfor %}</div>
+<div class="card"><h3>Haftalık içerik takvimi önerisi</h3>{% for w in weekly %}<p><b>{{ w.date }}</b> — {{ w.idea }}</p>{% else %}<p class="muted">Kabul edilmiş/önerilmiş fikir yok.</p>{% endfor %}</div>
+<div class="card"><h3>Fikirler</h3><table>{% for i in ideas %}<tr><td>{{ i.title }}<br><span class="muted">{{ i.rationale }}{% if i.series %} · seri: {{ i.series }}{% endif %}</span></td><td><span class="pill">{{ i.status }}</span></td><td>
+{% for s,l in [('accepted','Kabul'),('rejected','Reddet'),('done','Yapıldı')] %}<form class="inline" method="post" action="/strategy/idea/{{ i.id }}/{{ s }}"><button class="sec">{{ l }}</button></form> {% endfor %}</td></tr>{% else %}<tr><td class="muted">Henüz fikir yok.</td></tr>{% endfor %}</table></div>{% endblock %}

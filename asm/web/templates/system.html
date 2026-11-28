@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}<h2>GitHub ve Sistem Durumu</h2>
+<div class="two"><div class="card"><h3>Git / GitHub</h3><p>Dal: <b>{{ git.branch }}</b> · Son commit: {{ git.last }} · Etiket: {{ git.tag }} {% if git.dirty %}<span class="pill warn">kaydedilmemiş değişiklik</span>{% endif %}</p>
+<pre>{{ git.remote }}</pre><pre>{{ git.gh }}</pre>{% if 'github.com' not in git.remote %}<div class="banner">Uzak GitHub deposu bağlı değil. <code>scripts/bootstrap_github.sh</code> betiği özel depoyu oluşturup yükler.</div>{% endif %}</div>
+<div class="card"><h3>Sistem</h3><p>{{ ffmpeg[0] if ffmpeg }}</p><p>Disk: {{ (disk.free/1e9)|round(1) }} GB boş / {{ (disk.total/1e9)|round(1) }} GB</p><p>Kuyruk: {% for k,n in queue.items() %}<span class="pill">{{ k }}: {{ n }}</span> {% endfor %}</p>
+<p>Yedekler ({{ data_dir }}/backups): {{ backups|join(', ') or 'yok' }}</p><form method="post" action="/system/backup"><button class="sec">Şimdi yedekle</button></form></div></div>
+<div class="card"><h3>Başarısız işler</h3><table>{% for f in failed %}<tr><td>{{ f.kind }}</td><td>{{ f.finished_at|dt }}</td><td class="muted">{{ f.last_error }}</td></tr>{% else %}<tr><td class="muted">Yok</td></tr>{% endfor %}</table></div>
+<div class="card"><h3>Son log satırları</h3><pre>{{ logs|join('\n') }}</pre></div>{% endblock %}

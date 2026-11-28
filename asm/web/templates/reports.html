@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}<h2>Performans Raporları</h2>
+<div class="card"><form method="post" action="/reports/generate"><select name="days"><option value="7">Haftalık</option><option value="30">Aylık</option></select> <button>Rapor dosyası oluştur</button></form>
+<p>{% for f in files %}<a href="/reports/file/{{ f }}">{{ f }}</a> · {% endfor %}</p></div>
+<div class="card"><pre>{{ live }}</pre></div>{% endblock %}

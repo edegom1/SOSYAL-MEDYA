@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}<h2>Trend Araştırmaları</h2>
+<form method="post" action="/trends/refresh"><button>Şimdi yenile</button></form>
+{% if cache %}<p class="muted">Son güncelleme: {{ cache.ts|dt }}</p>
+<div class="card"><h3>Google Trends TR — durum: {{ cache.trends.status }}</h3><p class="muted">{{ cache.trends.note }}</p>{% for t in cache.trends.data %}<span class="pill">{{ t.term }}{% if t.traffic %} · {{ t.traffic }}{% endif %}</span> {% endfor %}</div>
+{% for seed,d in cache.suggest.items() %}<div class="card"><h3>'{{ seed }}' arama önerileri</h3><p><b>Google</b> ({{ d.google.status }}): {% for s in d.google.data %}<span class="pill">{{ s }}</span> {% endfor %}</p><p><b>YouTube</b> ({{ d.youtube.status }}): {% for s in d.youtube.data %}<span class="pill">{{ s }}</span> {% endfor %}</p></div>{% endfor %}
+{% else %}<div class="card muted">Henüz trend verisi yok. Sistem Ayarları'nda kanal nişini girip yenileyin.</div>{% endif %}
+<div class="card"><h3>TikTok / Instagram / Facebook trendleri</h3><p class="muted">Bu platformların trend verisi için resmi/genel API yoktur; sistem scraping yapmaz. Kendi gözleminizi aşağıya not düşün — araştırma kaynaklarına "kullanıcı notu" olarak eklenir.</p>
+<form method="post" action="/trends/note"><select name="source"><option>TikTok Creative Center</option><option>Instagram</option><option>Facebook</option><option>Diğer</option></select> <input name="note" size="60" placeholder="Örn: #v60 hashtag'i son hafta yükselişte" required> <button>Ekle</button></form>
+{% for n in notes %}<p>{{ n.ts|dt }} · <b>{{ n.source }}</b>: {{ n.note }}</p>{% endfor %}</div>{% endblock %}
