@@ -1,0 +1,20 @@
+# secrets & runtime
+.env
+data/
+*.db
+*.db-wal
+*.db-shm
+secrets/
+tokens.json
+client_secret*.json
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+# media
+*.mp4
+*.mov
+*.mkv
+!tests/fixtures/*.mp4
