@@ -12,7 +12,7 @@ Bir klasöre video bırakırsınız; sistem **analiz eder → internet/trend ara
 | Video analizi (ffprobe, sahne, sessizlik, ses, ilk 1/3/5 sn, kare) | ✅ Test edildi |
 | Kalıcı görev kuyruğu, yeniden deneme, çökme kurtarma, zamanlayıcı | ✅ Test edildi |
 | Düzenleme: 9:16 / 16:9, akıllı kadraj, sessizlik kesme, kanca teaser, ses temizleme+normalizasyon, kanca yazısı, kapak | ✅ Test edildi (görsel kontrol yapıldı) |
-| Kelime vurgulu otomatik altyazı | ⚠️ Kod var; `pip install faster-whisper` kurulunca çalışır, kurulu değilse **atlanır** (uydurulmaz) |
+| Kelime vurgulu otomatik altyazı | ✅ faster-whisper artık `requirements.txt`'te; model ilk kullanımda indirilir (indirme erişimi test edildi). Altyazı render hattı sentetik kelime zamanlarıyla doğrulandı; **gerçek konuşmayla Türkçe doğruluğu henüz denenmedi**. Kurulu değilse atlanır |
 | İnternet araştırması (Google Trends RSS, Google/YouTube öneri, YouTube Data API, Claude web_search) | ⚠️ Kod var; geliştirme ortamının ağı kapalıydı → **canlı ağda sizin makinenizde ilk kez çalışacak**. Erişilemeyen kaynak `unavailable` diye işaretlenir |
 | TikTok Creative Center / Instagram / Facebook trend verisi | ❌ Resmi/genel API yok; **scraping yapılmaz**. Panelden elle not girilir |
 | Kanca motoru, platforma özel metinler, güvenlik/telif kontrolü | ✅ Test edildi. LLM anahtarı yoksa **sezgisel mod** (güven "düşük", yayın öncesi onay) |
