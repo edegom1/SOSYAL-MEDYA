@@ -1,83 +1,535 @@
-<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>4E Yazılım — Proje Kartları Prototipi</title>
-<style>:root{--ease:cubic-bezier(.2,.8,.2,1);--cyan:#06b6d4;--muted:#9a99b3}*{box-sizing:border-box;margin:0;padding:0}body{background-color:#060a14;color:#ecebf5;font-family:Inter,system-ui,sans-serif;line-height:1.6;padding:70px 0 90px}h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1}a{color:inherit;text-decoration:none}
-.wrap{width:min(1200px,92vw);margin:auto}.sec-head{max-width:720px;margin:0 auto 50px}.eyebrow{font-size:13px;font-weight:600;text-transform:uppercase;color:var(--cyan)}.sec-head h2{font-size:clamp(30px,4vw,52px);margin:16px 0}.sec-head p{color:var(--muted);font-size:17px}.grad{background:linear-gradient(120deg,#06b6d4,#3b82f6 45%,#f97316);-webkit-background-clip:text;background-clip:text;color:transparent}
-.work{position:relative;overflow:hidden}.lnk{position:absolute;inset:0;z-index:3;border-radius:inherit}.work-visual{position:relative;overflow:hidden}.work-meta{display:flex;justify-content:space-between;align-items:center;gap:10px}.tag{font-weight:600;text-transform:uppercase}.status{display:inline-flex;align-items:center;gap:6px;border-radius:999px}.status::before{content:"";border-radius:50%;background:currentColor}.more{display:inline-flex;align-items:center}.more svg{display:block}
-/* ===================== ARALIK 2026: PROJE KARTLARI (premium portföy) ===================== */
-.works{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:stretch;grid-auto-rows:1fr}
-@media (max-width:1024px){.works{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}}
-@media (max-width:640px){.works{grid-template-columns:minmax(0,1fr);gap:20px}}
-.works .work{display:flex;flex-direction:column;height:100%;border-radius:24px;border:1px solid rgba(120,160,255,.14);
-  background:linear-gradient(180deg,rgba(16,28,52,.96),rgba(8,14,28,.98));
-  box-shadow:0 18px 40px -26px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05);
-  transition:transform .5s var(--ease),box-shadow .5s var(--ease),border-color .5s var(--ease),opacity .45s var(--ease)}
-.works .work:hover{transform:none}
-.works .work-visual{display:block;height:auto;aspect-ratio:16/10;background:#060b18;border-bottom:1px solid rgba(120,160,255,.12)}
-.works .work-visual::after{content:"";position:absolute;inset:auto 0 0 0;height:38%;background:linear-gradient(180deg,transparent,rgba(8,14,28,.75));pointer-events:none;z-index:1}
-.works .work-visual img.cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease);will-change:transform}
-.works .work-visual .art{transition:transform .9s var(--ease)}
-.works .work-body{display:flex;flex-direction:column;flex:1;padding:22px 24px 24px}
-.works .work-meta{margin-bottom:14px}
-.works .tag{font-size:11px;letter-spacing:.12em;color:#67e8f9}
-.works .work h3{font-size:23px;margin-bottom:10px;color:#f4f7ff}
-.works .work p{font-size:14.5px;line-height:1.65;color:#a9b3cc}
-.works .work p{margin-bottom:20px}
-.works .work .more{margin-top:auto;align-self:flex-start;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:600;color:#e6f6ff;
-  border:1px solid rgba(103,232,249,.35);background:rgba(6,182,212,.08);transition:background .35s var(--ease),border-color .35s var(--ease),box-shadow .35s var(--ease),color .35s}
-/* durum rozetleri: Aktif = yeşil/turkuaz, Prototip = mavi, Geliştiriliyor = turuncu (veri değişmedi) */
-.works .status{border:1px solid transparent;padding:5px 11px}
-.works .status.st-active,.works .status.st-live{color:#5eead4;background:rgba(20,184,166,.14);border-color:rgba(45,212,191,.35)}
-.works .status.st-proto{color:#7cb6ff;background:rgba(59,130,246,.16);border-color:rgba(96,165,250,.4)}
-.works .status.st-dev{color:#fdab6b;background:rgba(249,115,22,.15);border-color:rgba(251,146,60,.4)}
-.works .status.st-beta{color:#5eead4;background:rgba(20,184,166,.14);border-color:rgba(45,212,191,.35)}
-.works .status.st-play{border-color:rgba(251,146,60,.4)}
-/* açılışta hafif görünme (kademeli) */
-@keyframes workIn{from{opacity:0;transform:translateY(26px) scale(.985)}}
-.works .work.rv{transition:transform .5s var(--ease),box-shadow .5s var(--ease),border-color .5s var(--ease),opacity .6s var(--ease)}
-.works .work.rv.in{animation:workIn .8s var(--ease) backwards;animation-delay:calc(var(--i,0) * 80ms)}
-.works .work:nth-child(1){--i:0}.works .work:nth-child(2){--i:1}.works .work:nth-child(3){--i:2}
-.works .work:nth-child(4){--i:0}.works .work:nth-child(5){--i:1}.works .work:nth-child(6){--i:2}
-@media (max-width:1024px) and (min-width:641px){.works .work:nth-child(odd){--i:0}.works .work:nth-child(even){--i:1}}
-@media (max-width:640px){.works .work{--i:0!important}}
-/* hover: hafif yükselme + büyüme, parlama, görselde yakınlaşma (yalnızca imleç olan cihazlarda) */
-@media (hover:hover) and (pointer:fine){
-  .works .work:hover{transform:translateY(-8px) scale(1.02);border-color:rgba(34,211,238,.5);
-    box-shadow:0 34px 70px -28px rgba(6,182,212,.45),0 0 0 1px rgba(34,211,238,.18),0 0 48px -12px rgba(59,130,246,.35)}
-  .works .work:hover .work-visual img.cover{transform:scale(1.05)}
-  .works .work:hover .more{background:linear-gradient(120deg,#06b6d4,#3b82f6);border-color:transparent;color:#fff;box-shadow:0 10px 28px -10px rgba(6,182,212,.7)}
-}
-.works .work:focus-within{border-color:rgba(34,211,238,.55);box-shadow:0 0 0 3px rgba(34,211,238,.18)}
-@media (prefers-reduced-motion:reduce){.works .work:hover,.works .work:hover .work-visual img.cover{transform:none}}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Samsun Web Tasarım ve Yazılım Ajansı | 4E Yazılım</title>
+<meta name="description" content="Samsun merkezli 4E Yazılım; kurumsal web sitesi, e-ticaret, mobil uygulama, oyun geliştirme ve SEO hizmetleri sunar. Ücretsiz teklif alın.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 
-/* ===== ARALIK 2026 / v2: referans tasarıma yaklaştırma (yatay kapak, koyu hap rozetler, metin bağlantı) ===== */
-.works .work{border-radius:20px;border-color:rgba(96,165,250,.22);background:linear-gradient(180deg,#0d1a30,#091122)}
-.works .work-visual{aspect-ratio:16/9}
-.works .work-body{padding:18px 22px 20px}
-.works .work-meta{margin-bottom:6px}
-.works .work h3{font-size:22px;margin:0 0 8px}
-.works .work p{font-size:14px;line-height:1.55;margin-bottom:16px}
-.works .tag{font-size:11.5px;letter-spacing:.08em;color:#38bdf8}
-.works .status{background:rgba(5,12,24,.85);color:#e8eefc;border:1px solid rgba(255,255,255,.1);padding:5px 12px;font-size:12px;font-weight:600}
-.works .status::before{width:8px;height:8px;box-shadow:0 0 8px currentColor}
-.works .status.st-active,.works .status.st-live,.works .status.st-beta{color:#e8eefc;border-color:rgba(255,255,255,.1);background:rgba(5,12,24,.85)}
-.works .status.st-active::before,.works .status.st-live::before,.works .status.st-beta::before{background:#2dd4a0;color:#2dd4a0}
-.works .status.st-proto{color:#e8eefc;background:rgba(5,12,24,.85);border-color:rgba(255,255,255,.1)}
-.works .status.st-proto::before{background:#22b8ff;color:#22b8ff}
-.works .status.st-dev{color:#e8eefc;background:rgba(5,12,24,.85);border-color:rgba(255,255,255,.1)}
-.works .status.st-dev::before{background:#fb9a2c;color:#fb9a2c}
-.works .status.st-play{color:#fdba74}
-.works .work .more{padding:0;border:0;background:none;border-radius:0;font-size:14px;color:#f4f7ff;gap:8px;box-shadow:none}
-.works .work .more svg{width:18px;height:18px;color:#22d3ee;stroke:currentColor;transition:transform .35s var(--ease)}
-@media (hover:hover) and (pointer:fine){
-  .works .work:hover .more{background:none;box-shadow:none;color:#fff}
-  .works .work:hover .more svg{transform:translateX(6px)}
-}
-/* bölüm başlığı: ortalı, yanlarda ince çizgili üst etiket */
-body{background-image:radial-gradient(ellipse 60% 40% at 0% 0%,rgba(37,99,235,.16),transparent 70%),radial-gradient(ellipse 50% 40% at 100% 100%,rgba(6,182,212,.1),transparent 70%)}
-.sec-head{text-align:center;margin-inline:auto}
-.sec-head .eyebrow{display:inline-flex;align-items:center;gap:18px;letter-spacing:.35em}
-.sec-head .eyebrow::before,.sec-head .eyebrow::after{content:"";width:clamp(40px,12vw,160px);height:1px;background:linear-gradient(90deg,transparent,rgba(96,165,250,.6))}
-.sec-head .eyebrow::after{transform:scaleX(-1)}
-.sec-head p{margin-inline:auto}
 
-</style></head><body><div class="wrap"><div class="sec-head" style="text-align:center"><span class="eyebrow">Projeler &amp; Ürünler</span><h2>Kendi ürünlerimizi de <span class="grad">biz geliştiriyoruz.</span></h2><p>Müşteri projelerinin yanında abonelikle satılan platformlar ve mağazalara çıkacak oyunlar geliştiriyoruz.</p></div><div class="works"><article class="work" style="--i:0"><a class="lnk" href="#" aria-label="İmece projesini incele"></a><div class="work-visual"><img class="cover" src="kapak-imece.svg" alt="İmece — proje kapak görseli" width="640" height="400" loading="lazy" decoding="async"></div><div class="work-body"><div class="work-meta"><span class="tag">Pazaryeri Uygulaması</span><span class="status st-dev">Geliştiriliyor</span></div><h3>İmece</h3><p>Samsun odaklı ev hizmetleri ilan–teklif pazaryeri: ihtiyacınızı ilan olarak açın, hizmet verenler teklif versin.</p><span class="more">Projeyi incele <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></article><article class="work" style="--i:1"><a class="lnk" href="#" aria-label="Gelsin projesini incele"></a><div class="work-visual"><img class="cover" src="kapak-gelsin.svg" alt="Gelsin — proje kapak görseli" width="640" height="400" loading="lazy" decoding="async"></div><div class="work-body"><div class="work-meta"><span class="tag">Abonelik Platformu</span><span class="status st-dev">Geliştiriliyor</span></div><h3>Gelsin</h3><p>Berbere gidemeyenler için: berberi eve, ofise, işyerine ya da hastaneye çağırma uygulaması. Berberler aylık abonelikle katılır.</p><span class="more">Projeyi incele <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></article><article class="work" style="--i:2"><a class="lnk" href="#" aria-label="HumaFall projesini incele"></a><div class="work-visual"><img class="cover" src="kapak-humafall.svg" alt="HumaFall — proje kapak görseli" width="640" height="400" loading="lazy" decoding="async"></div><div class="work-body"><div class="work-meta"><span class="tag">Arcade Oyun</span><span class="status st-proto">Prototip</span></div><h3>HumaFall</h3><p>Türk kültüründeki Hüma kuşundan ilham alan, sürükleyerek kontrol edilen, her yaşa uygun süzülme oyunu.</p><span class="more">Projeyi incele <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></article><article class="work" style="--i:0"><a class="lnk" href="#" aria-label="4EMUSIC projesini incele"></a><div class="work-visual"><img class="cover" src="kapak-4emusic.svg" alt="4EMUSIC — proje kapak görseli" width="640" height="400" loading="lazy" decoding="async"></div><div class="work-body"><div class="work-meta"><span class="tag">Müzik Prodüksiyonu</span><span class="status st-active">Aktif</span></div><h3>4EMUSIC</h3><p>Kendi şarkılarımızı üretiyoruz; markanız, projeniz veya içerikleriniz için size özel müzik de üretebiliriz.</p><span class="more">Projeyi incele <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></article><article class="work" style="--i:1"><a class="lnk" href="#" aria-label="KurgumTv projesini incele"></a><div class="work-visual"><img class="cover" src="kapak-kurgumtv.svg" alt="KurgumTv — proje kapak görseli" width="640" height="400" loading="lazy" decoding="async"></div><div class="work-body"><div class="work-meta"><span class="tag">Sosyal Medya Kanalı</span><span class="status st-active">Aktif</span></div><h3>KurgumTv</h3><p>3D ve 2D animasyon diziler, belgeseller ve daha birçok yapımın yer aldığı sosyal medya kanalımız. Sizin için de bu tür videolar hazırlayabiliriz.</p><span class="more">Projeyi incele <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></article><article class="work" style="--i:2"><a class="lnk" href="#" aria-label="CRM Uygulaması projesini incele"></a><div class="work-visual"><img class="cover" src="kapak-crm-uygulamasi.svg" alt="CRM Uygulaması — proje kapak görseli" width="640" height="400" loading="lazy" decoding="async"></div><div class="work-body"><div class="work-meta"><span class="tag">Müşteri İlişkileri Yönetimi</span><span class="status st-active">Aktif</span></div><h3>CRM Uygulaması</h3><p>İşletmeler için geliştirdiğimiz müşteri ilişkileri yönetimi (CRM) uygulaması.</p><span class="more">Projeyi incele <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></article></div></div>
-<script>document.querySelectorAll('.work').forEach(function(e){e.classList.add('rv','in')})</script></body></html>
+
+<meta name="theme-color" content="#0a0907">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="4E Yazılım">
+<meta property="og:title" content="Samsun Web Tasarım ve Yazılım Ajansı | 4E Yazılım">
+<meta property="og:description" content="Samsun merkezli 4E Yazılım; kurumsal web sitesi, e-ticaret, mobil uygulama, oyun geliştirme ve SEO hizmetleri sunar. Ücretsiz teklif alın.">
+<meta property="og:url" content="http://127.0.0.1:8099/">
+<meta property="og:image" content="http://127.0.0.1:8099/assets/img/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="assets/img/logo-amblem.webp">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=388016">
+
+</head>
+<body class="is-home tpl-layout">
+<a class="skip" href="#icerik">İçeriğe geç</a>
+<div class="progress" id="progress"></div>
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a href="index.html" class="logo" aria-label="4E Yazılım ana sayfa">
+      <img class="logo-emb" src="assets/img/logo-amblem.webp" alt="" width="50" height="50">
+      <img class="logo-word" src="assets/img/logo-yazi.webp" alt="4E Yazılım" width="118" height="22">
+    </a>
+    <nav class="menu" id="menu" aria-label="Ana menü">
+              <div class="mi has-sub">
+          <a href="#" data-proto="1">Hizmetler <span class="caret" aria-hidden="true">▾</span></a>
+                    <div class="sub">
+            <a href="#" data-proto="1">Web Sitesi Tasarımı</a><a href="#" data-proto="1">Mobil Uygulama Geliştirme</a><a href="#" data-proto="1">E-Ticaret Sitesi</a><a href="#" data-proto="1">Oyun Geliştirme</a><a href="#" data-proto="1">SEO Hizmeti</a><a href="#" data-proto="1">Sosyal Medya Yönetimi</a>          </div>
+                  </div>
+              <div class="mi has-sub">
+          <a href="#" data-proto="1">Çözümler <span class="caret" aria-hidden="true">▾</span></a>
+                    <div class="sub">
+            <a href="#" data-proto="1">QR Menü Sistemi</a><a href="#" data-proto="1">Online Randevu Sistemi</a><a href="#" data-proto="1">Yerel Mağaza E-Ticaret</a>          </div>
+                  </div>
+              <div class="mi">
+          <a href="projeler.html">Projeler</a>
+                  </div>
+              <div class="mi">
+          <a href="#" data-proto="1">Paketler</a>
+                  </div>
+              <div class="mi">
+          <a href="#" data-proto="1">Blog</a>
+                  </div>
+              <div class="mi has-sub">
+          <a href="#" data-proto="1">Kurumsal <span class="caret" aria-hidden="true">▾</span></a>
+                    <div class="sub">
+            <a href="#" data-proto="1">Hakkımızda</a><a href="#" data-proto="1">Çalışma Sürecimiz</a><a href="#" data-proto="1">Sıkça Sorulan Sorular</a>          </div>
+                  </div>
+              <div class="mi">
+          <a href="#" data-proto="1">İletişim</a>
+                  </div>
+            <a href="#" data-proto="1" class="btn btn-primary btn-sm menu-cta-mobile">Teklif Al</a>
+    </nav>
+    <a href="#" data-proto="1" class="btn btn-primary btn-sm cta-desk">Teklif Al</a>
+    <button class="burger" id="burger" aria-label="Menüyü aç" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+<main id="icerik">
+<section class="hero">
+  <canvas id="net" aria-hidden="true"></canvas>
+  <div class="grid-bg"></div><div class="orb o1"></div><div class="orb o2"></div>
+  <div class="wrap">
+    <div>
+            <h1 class="rv d1">Fikrini koda,<br>kodu <span class="grad-text">kazanca</span> dönüştürüyoruz.</h1>
+      <p class="lead rv d2">4E Yazılım; <b class="typed-wrap"><span class="typed" id="typed" data-words="[&quot;web siteleri&quot;,&quot;mobil uygulamalar&quot;,&quot;e-ticaret mağazaları&quot;,&quot;mobil oyunlar&quot;,&quot;abonelik platformları&quot;]">web siteleri</span></b> tasarlayan ve geliştiren, uygulamalarını mağazaya kadar götüren bir yazılım stüdyosu. Tasarım, kod, yayın ve büyüme aynı ekipte.</p>
+      <div class="hero-ctas rv d3">
+        <a href="#" data-proto="1" class="btn btn-primary magnetic">Teklif Al <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a href="projeler.html" class="btn btn-ghost magnetic">Projelerimiz</a>
+      </div>
+    </div>
+    <div class="device-stage rv d2" id="stage" aria-hidden="true">
+      <div class="monitor"><div class="mon-screen">
+        <div class="mon-nav"><i></i><span></span><span></span><span></span><b></b></div>
+        <div class="mon-hero"><div><div class="ml t"></div><div class="ml o"></div><div class="ml w"></div><div class="ml s"></div><div class="ml s2"></div><div class="mbtns"><em></em><u></u></div></div><div class="mtiles"><span></span><span></span><span></span><span></span></div></div>
+      </div><div class="mon-stand"></div></div>
+      <div class="phone p1" id="phone"><div class="notch"></div><div class="screen">
+        <div class="scr-head"><div><div style="font-size:11px;color:var(--muted)">Hoş geldin</div><div class="scr-title">Panelim</div></div><i></i></div>
+        <div class="scr-card hl"><div style="font-size:11px;opacity:.8">Bu hafta randevu</div><div style="font-family:var(--fh);font-size:26px;font-weight:700">128</div>
+          <div class="chart"><span style="height:40%"></span><span style="height:65%;animation-delay:-.6s"></span><span style="height:50%;animation-delay:-1s"></span><span style="height:85%;animation-delay:-1.4s"></span><span style="height:70%;animation-delay:-.4s"></span><span style="height:100%;animation-delay:-.9s"></span></div></div>
+        <div class="scr-card"><div class="scr-line w60"></div><div class="scr-line w80"></div><div class="scr-line w40"></div></div>
+        <div class="scr-row"><div>Randevu</div><div>Mesaj</div><div>Profil</div></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="track" id="track">
+  <span>React</span><span>React Native</span><span>Expo</span><span>Next.js</span><span>PHP</span><span>Unity</span><span>Node.js</span><span>Firebase</span><span>Supabase</span><span>TypeScript</span><span>Figma</span><span>Tailwind</span></div></div>
+
+<section id="hizmetler">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow">Hizmetler</span>
+      <h2>Bir fikirden <span class="grad-text">yayındaki ürüne</span> kadar her şey.</h2>
+      <p>Tek seferlik bir site de olsa, aylık abonelikle satılacak bir platform da olsa; tasarım, geliştirme, yayın ve tanıtımı tek çatı altında yapıyoruz.</p>
+    </div>
+    <div class="services">
+      <article class="spot svc rv">
+  <span class="num">01</span>  <div class="svc-art"><img src="assets/img/hizmet/web.svg" alt="" width="600" height="420" loading="lazy"></div>  <h3><a class="stretch" href="#" data-proto="1">Web Sitesi Tasarımı</a></h3>
+  <p>Hızlı açılan, mobil uyumlu, Google&#039;da bulunabilen ve yönetim paneliyle kendiniz güncelleyebileceğiniz profesyonel web siteleri.</p>
+  <ul class="sub-links"><li><a href="#" data-proto="1">Kurumsal Web Sitesi</a></li><li><a href="#" data-proto="1">Tanıtım Sitesi (Landing Page)</a></li><li><a href="#" data-proto="1">Web Yazılım ve Yönetim Paneli</a></li></ul>  <span class="more">Detaylı incele <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+</article>
+<article class="spot svc rv">
+  <span class="num">02</span>  <div class="svc-art"><img src="assets/img/hizmet/mobile.svg" alt="" width="600" height="420" loading="lazy"></div>  <h3><a class="stretch" href="#" data-proto="1">Mobil Uygulama Geliştirme</a></h3>
+  <p>iOS ve Android için tek kod tabanıyla geliştirilen, App Store ve Google Play yayın süreci dahil mobil uygulamalar.</p>
+  <ul class="sub-links"><li><a href="#" data-proto="1">iOS Uygulama Geliştirme</a></li><li><a href="#" data-proto="1">Android Uygulama Geliştirme</a></li><li><a href="#" data-proto="1">React Native Uygulama</a></li></ul>  <span class="more">Detaylı incele <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+</article>
+<article class="spot svc rv">
+  <span class="num">03</span>  <div class="svc-art"><img src="assets/img/hizmet/cart.svg" alt="" width="600" height="420" loading="lazy"></div>  <h3><a class="stretch" href="#" data-proto="1">E-Ticaret Sitesi</a></h3>
+  <p>Sanal POS, kargo entegrasyonu, stok ve sipariş yönetimiyle 7/24 satış yapan, mobil uyumlu online mağazalar.</p>
+  <ul class="sub-links"><li><a href="#" data-proto="1">Sanal POS ve Kargo Entegrasyonu</a></li></ul>  <span class="more">Detaylı incele <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+</article>
+<article class="spot svc rv">
+  <span class="num">04</span>  <div class="svc-art"><img src="assets/img/hizmet/game.svg" alt="" width="600" height="420" loading="lazy"></div>  <h3><a class="stretch" href="#" data-proto="1">Oyun Geliştirme</a></h3>
+  <p>2D bulmaca, hiper-casual ve çocuk eğitim oyunlarından 3B prototiplere kadar mobil ve web oyunları.</p>
+  <ul class="sub-links"><li><a href="#" data-proto="1">2D Mobil Oyun</a></li><li><a href="#" data-proto="1">Çocuk Eğitim Oyunları</a></li></ul>  <span class="more">Detaylı incele <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+</article>
+<article class="spot svc rv">
+  <span class="num">05</span>  <div class="svc-art"><img src="assets/img/hizmet/search.svg" alt="" width="600" height="420" loading="lazy"></div>  <h3><a class="stretch" href="#" data-proto="1">SEO Hizmeti</a></h3>
+  <p>Teknik SEO, içerik ve yerel SEO çalışmalarıyla Google&#039;da ve haritalarda daha görünür olun.</p>
+  <ul class="sub-links"><li><a href="#" data-proto="1">Yerel SEO ve Google Haritalar</a></li><li><a href="#" data-proto="1">Teknik SEO</a></li></ul>  <span class="more">Detaylı incele <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+</article>
+<article class="spot svc rv">
+  <span class="num">06</span>  <div class="svc-art"><img src="assets/img/hizmet/social.svg" alt="" width="600" height="420" loading="lazy"></div>  <h3><a class="stretch" href="#" data-proto="1">Sosyal Medya Yönetimi</a></h3>
+  <p>4E Ajans ile Instagram ve TikTok için içerik planı, Reels videoları, gönderi tasarımları ve düzenli raporlama.</p>
+  <ul class="sub-links"><li><a href="#" data-proto="1">Reels ve Video İçerik</a></li></ul>  <span class="more">Detaylı incele <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+</article>
+    </div>
+    <div class="sec-more rv"><a href="#" data-proto="1" class="btn btn-ghost">Tüm hizmetler <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  </div>
+</section>
+
+<section id="cozumler" class="alt">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow">Sektörel Çözümler</span>
+      <h2>İşletmenize hazır <span class="grad-text">dijital vitrinler.</span></h2>
+      <p>Kafe, klinik ve mağazalar için kanıtlanmış yapıların üzerine markanızı giydiriyoruz; bu yüzden hem hızlı hem uygun maliyetli.</p>
+    </div>
+    <div class="sectors"><article class="spot sector rv">
+  <div class="sec-mock m-menu" aria-hidden="true"><div class="mm-head"><b>Kafe Lezzet</b><span>QR</span></div><div class="mm-cats"><i class="on">Kahve</i><i>Tatlı</i><i>Kahvaltı</i></div>
+<div class="mm-item"><span class="pic p1"></span><div><b></b><em></em></div><u>Menü</u></div><div class="mm-item"><span class="pic p2"></span><div><b></b><em></em></div><u>Menü</u></div><div class="mm-item"><span class="pic p3"></span><div><b></b><em></em></div><u>Menü</u></div></div>
+  <div class="sector-body"><span class="tag">Kafe &amp; Restoran</span>
+    <h3><a class="stretch" href="#" data-proto="1">QR Menü Sistemi</a></h3>
+    <p>Masadaki QR kodu okutan müşteri menünüzü telefonunda açar. Fiyatları ve ürünleri panelden anında güncelleyin, baskı masrafından kurtulun.</p>
+    <ul class="mini"><li>Masaya özel QR kodlar</li><li>Kategori ve fotoğraflı ürün listesi</li><li>Panelden anında fiyat ve stok güncelleme</li></ul>    <span class="more">Çözümü incele <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </div>
+</article>
+<article class="spot sector rv">
+  <div class="sec-mock m-cal" aria-hidden="true"><div class="mm-head"><b>Klinik Randevu</b><span>Kasım</span></div><div class="cal"></div><div class="slots"><i>09:30</i><i class="on">11:00</i><i>14:30</i><i>16:00</i></div></div>
+  <div class="sector-body"><span class="tag">Klinik · Berber · Güzellik</span>
+    <h3><a class="stretch" href="#" data-proto="1">Online Randevu Sistemi</a></h3>
+    <p>Müşterileriniz boş saatleri görüp 7/24 randevu alsın; hatırlatma mesajlarıyla gelmeyen randevular azalsın.</p>
+    <ul class="mini"><li>7/24 online randevu alma</li><li>Personel ve hizmet bazlı takvim</li><li>Hizmet sürelerine göre otomatik boş saat hesabı</li></ul>    <span class="more">Çözümü incele <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </div>
+</article>
+<article class="spot sector rv">
+  <div class="sec-mock m-shop" aria-hidden="true"><div class="mm-head"><b>Yerel Mağaza</b><span>Sepet 2</span></div><div class="grid4"><div><span class="pic p2"></span><b></b><u>Ürün</u></div><div><span class="pic p1"></span><b></b><u>Ürün</u></div><div><span class="pic p3"></span><b></b><u>Ürün</u></div><div><span class="pic p4"></span><b></b><u>Ürün</u></div></div></div>
+  <div class="sector-body"><span class="tag">Yerel E-Ticaret</span>
+    <h3><a class="stretch" href="#" data-proto="1">Yerel Mağaza E-Ticaret</a></h3>
+    <p>Fiziksel mağazanızı online satışa açın: kartla ödeme, kargo, &quot;mağazadan teslim al&quot; ve aynı gün yerel teslimat seçenekleri.</p>
+    <ul class="mini"><li>Kartla online ödeme (sanal POS)</li><li>Mağazadan teslim al seçeneği</li><li>Aynı gün yerel teslimat bölgeleri</li></ul>    <span class="more">Çözümü incele <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </div>
+</article>
+</div>
+    <div class="digital rv">
+  <div class="dig-art" aria-hidden="true">
+    <svg viewBox="0 0 400 320" role="presentation">
+      <defs><linearGradient id="dg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4af37"/><stop offset="1" stop-color="#b8892b"/></linearGradient>
+      <linearGradient id="dg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0b54a"/><stop offset="1" stop-color="#c8961e"/></linearGradient></defs>
+      <ellipse cx="200" cy="270" rx="180" ry="38" fill="rgba(212,175,55,.08)" stroke="rgba(212,175,55,.3)" stroke-dasharray="4 6"/>
+      <g><path d="M60 150h130v100H60z" fill="#1c1811" stroke="#d4af37" stroke-opacity=".5"/><path d="M50 150l15-32h120l15 32z" fill="#4a3810"/>
+      <path d="M55 150h145v14H55z" fill="#fff"/><path d="M55 150h18v14H55zM91 150h18v14H91zM127 150h18v14h-18zM163 150h18v14h-18z" fill="#c8961e"/>
+      <rect x="78" y="185" width="40" height="65" fill="#100e0a" stroke="#d4af37" stroke-opacity=".6"/><rect x="132" y="182" width="44" height="32" rx="3" fill="rgba(212,175,55,.25)"/></g>
+      <path class="flow" d="M200 200 C 235 200, 240 150, 268 140" fill="none" stroke="url(#dg2)" stroke-width="3" stroke-dasharray="6 6"/>
+      <g class="ph"><rect x="262" y="60" width="86" height="160" rx="14" fill="#15120d" stroke="url(#dg1)" stroke-width="2.5"/><rect x="274" y="80" width="62" height="18" rx="4" fill="#c8961e"/><rect x="274" y="104" width="62" height="34" rx="5" fill="rgba(212,175,55,.3)"/><rect x="274" y="144" width="28" height="22" rx="4" fill="rgba(184,137,43,.45)"/><rect x="308" y="144" width="28" height="22" rx="4" fill="rgba(200,150,30,.45)"/><rect x="274" y="174" width="62" height="10" rx="5" fill="#d4af37"/></g>
+      <g class="pin"><path d="M362 200c0-14 11-24 22-24s22 10 22 24c0 16-22 34-22 34s-22-18-22-34z" transform="translate(-30 20)" fill="url(#dg2)"/><circle cx="354" cy="244" r="7" fill="#fff"/></g>
+      <g class="shield"><path d="M40 70l26-10 26 10v20c0 18-12 28-26 34-14-6-26-16-26-34z" fill="url(#dg1)"/><path d="M54 88l8 8 16-16" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+      <g class="bars"><rect x="215" y="245" width="14" height="20" rx="3" fill="#b8892b"/><rect x="233" y="232" width="14" height="33" rx="3" fill="#d4af37"/><rect x="251" y="218" width="14" height="47" rx="3" fill="#c8961e"/></g>
+    </svg>
+  </div>
+  <div>
+    <span class="eyebrow">Neden dijitalleşmelisiniz?</span>
+    <h2 class="dig-h">Müşteriniz sizi önce <span class="grad-text">telefonda arıyor.</span></h2>
+    <div class="dig-list">
+      <div><b>Google Haritalar'da görünün</b><span>"Yakınımdaki kafe" gibi aramalarda müşterinin karşısına çıkın.</span></div>
+      <div><b>7/24 açık mobil vitrin</b><span>Dükkân kapalıyken de menü, hizmet ve randevu açık.</span></div>
+      <div><b>SSL ile güvenli site</b><span>"Güvenli değil" uyarısı müşteri kaçırır; bizde standart.</span></div>
+      <div><b>Ölçülebilir müşteri trafiği</b><span>Kaç kişi baktı, kaçı aradı; düzenli raporla görün.</span></div>
+    </div>
+    <div class="dig-offer"><b>İlk yıl alan adı + hosting + SSL dahil</b><span>Esnaf Paketi ve üzeri web paketlerinde.</span></div>
+  </div>
+</div>
+  </div>
+</section>
+
+<section id="projeler">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow">Projeler & Ürünler</span>
+      <h2>Kendi ürünlerimizi de <span class="grad-text">biz geliştiriyoruz.</span></h2>
+      <p>Müşteri projelerinin yanında abonelikle satılan platformlar ve mağazalara çıkacak oyunlar geliştiriyoruz.</p>
+    </div>
+    <div class="works" id="works"><article class="spot work rv" data-k="saas app">
+  <a class="work-link" href="#" data-proto="1" aria-label="İmece projesini incele"></a>
+  <div class="work-visual">
+    <img class="cover" src="assets/img/projeler/kapak-imece.svg" alt="İmece — proje kapak görseli" width="640" height="400" loading="lazy" decoding="async">
+      </div>
+  <div class="work-body">
+    <div class="work-meta"><span class="tag">Pazaryeri Uygulaması</span><span class="badges"><span class="status st-dev">Geliştiriliyor</span></span></div>
+    <h3>İmece</h3>
+    <p>Samsun odaklı ev hizmetleri ilan–teklif pazaryeri: ihtiyacınızı ilan olarak açın, hizmet verenler teklif versin.</p>
+    <span class="more">Projeyi incele <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </div>
+</article>
+<article class="spot work rv" data-k="saas app">
+  <a class="work-link" href="#" data-proto="1" aria-label="Gelsin projesini incele"></a>
+  <div class="work-visual">
+    <img class="cover" src="assets/img/projeler/kapak-gelsin.svg" alt="Gelsin — proje kapak görseli" width="640" height="400" loading="lazy" decoding="async">
+      </div>
+  <div class="work-body">
+    <div class="work-meta"><span class="tag">Abonelik Platformu</span><span class="badges"><span class="status st-dev">Geliştiriliyor</span></span></div>
+    <h3>Gelsin</h3>
+    <p>Berbere gidemeyenler için: berberi eve, ofise, işyerine ya da hastaneye çağırma uygulaması. Berberler aylık abonelikle katılır.</p>
+    <span class="more">Projeyi incele <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </div>
+</article>
+<article class="spot work rv" data-k="game">
+  <a class="work-link" href="projeler-humafall.html" aria-label="HumaFall projesini incele"></a>
+  <div class="work-visual">
+    <img class="cover" src="assets/img/projeler/kapak-humafall.svg" alt="HumaFall — proje kapak görseli" width="640" height="400" loading="lazy" decoding="async">
+      </div>
+  <div class="work-body">
+    <div class="work-meta"><span class="tag">Arcade Oyun</span><span class="badges"><span class="status st-play">▶ Oynanabilir</span><span class="status st-proto">Prototip</span></span></div>
+    <h3>HumaFall</h3>
+    <p>Türk kültüründeki Hüma kuşundan ilham alan, sürükleyerek kontrol edilen, her yaşa uygun süzülme oyunu.</p>
+    <span class="more">Projeyi incele <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </div>
+</article>
+<article class="spot work rv" data-k="media">
+  <a class="work-link" href="#" data-proto="1" aria-label="4EMUSIC projesini incele"></a>
+  <div class="work-visual">
+    <img class="cover" src="assets/img/projeler/kapak-4emusic.svg" alt="4EMUSIC — proje kapak görseli" width="640" height="400" loading="lazy" decoding="async">
+      </div>
+  <div class="work-body">
+    <div class="work-meta"><span class="tag">Müzik Prodüksiyonu</span><span class="badges"><span class="status st-active">Aktif</span></span></div>
+    <h3>4EMUSIC</h3>
+    <p>Kendi şarkılarımızı üretiyoruz; markanız, projeniz veya içerikleriniz için size özel müzik de üretebiliriz.</p>
+    <span class="more">Projeyi incele <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </div>
+</article>
+<article class="spot work rv" data-k="media">
+  <a class="work-link" href="#" data-proto="1" aria-label="KurgumTV projesini incele"></a>
+  <div class="work-visual">
+    <img class="cover" src="assets/img/projeler/kapak-kurgumtv.svg" alt="KurgumTV — proje kapak görseli" width="640" height="400" loading="lazy" decoding="async">
+      </div>
+  <div class="work-body">
+    <div class="work-meta"><span class="tag">Sosyal Medya Kanalları</span><span class="badges"><span class="status st-active">Aktif</span></span></div>
+    <h3>KurgumTV</h3>
+    <p>TikTok, Instagram, YouTube ve Facebook&#039;ta @KurgumTV adıyla yayın yapan sosyal medya kanalımız: 3D ve 2D animasyon diziler, belgeseller ve daha birçok yapım. Sizin için de bu tür videolar hazırlayabiliriz.</p>
+    <span class="more">Projeyi incele <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </div>
+</article>
+<article class="spot work rv" data-k="saas app">
+  <a class="work-link" href="#" data-proto="1" aria-label="CRM Uygulaması projesini incele"></a>
+  <div class="work-visual">
+    <img class="cover" src="assets/img/projeler/kapak-crm-uygulamasi.svg" alt="CRM Uygulaması — proje kapak görseli" width="640" height="400" loading="lazy" decoding="async">
+      </div>
+  <div class="work-body">
+    <div class="work-meta"><span class="tag">Müşteri İlişkileri Yönetimi</span><span class="badges"><span class="status st-active">Aktif</span></span></div>
+    <h3>CRM Uygulaması</h3>
+    <p>İşletmeler için geliştirdiğimiz müşteri ilişkileri yönetimi (CRM) uygulaması.</p>
+    <span class="more">Projeyi incele <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </div>
+</article>
+</div>
+    <div class="sec-more rv"><a href="projeler.html" class="btn btn-ghost">Tüm projeler <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  </div>
+</section>
+
+<section id="surec" class="alt">
+  <div class="wrap">
+    <div class="sec-head center rv">
+      <span class="eyebrow">Çalışma Süreci</span>
+      <h2>Beş adımda <span class="grad-text">yayına.</span></h2>
+      <p>Her adımın sonunda onayınızı alıyoruz. Sürpriz fatura, belirsiz teslim tarihi yok.</p>
+    </div>
+    <div class="steps" style="--cols:5">
+  <div class="steps-line"><i></i></div>
+    <div class="step"><div class="n">01</div><div><h3>Keşif</h3><p>İhtiyacı, hedef kitleyi ve kapsamı birlikte netleştiriyoruz. Ön görüşme ücretsiz.</p></div></div>
+    <div class="step"><div class="n">02</div><div><h3>Tasarım</h3><p>Tıklanabilir prototip hazırlıyoruz. Siz onaylamadan kodlamaya geçmiyoruz.</p></div></div>
+    <div class="step"><div class="n">03</div><div><h3>Geliştirme</h3><p>Haftalık demo bağlantısıyla ilerlemeyi canlı takip ediyorsunuz.</p></div></div>
+    <div class="step"><div class="n">04</div><div><h3>Test &amp; Yayın</h3><p>Cihaz testleri, alan adı ve sunucu kurulumu, mağaza başvuruları.</p></div></div>
+    <div class="step"><div class="n">05</div><div><h3>Büyüme</h3><p>Bakım, SEO ve sosyal medya ile ürününüzü büyütüyoruz.</p></div></div>
+  </div>
+    <div class="sec-more center rv"><a href="#" data-proto="1" class="btn btn-ghost">Sürecin detayları <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  </div>
+</section>
+
+<section id="paketler">
+  <div class="wrap">
+    <div class="sec-head center rv">
+      <span class="eyebrow">Paketler</span>
+      <h2>İhtiyacınıza göre <span class="grad-text">size özel teklif.</span></h2>
+      <p>Paketinizi seçin; ücretsiz ön görüşmenin ardından 24 saat içinde yazılı teklifimizi iletelim.</p>
+    </div>
+    <div class="ptabs rv" data-target="#planWrap" role="tablist" aria-label="Paket grupları">
+  <button type="button" role="tab" data-p="web" class="on" aria-selected="true">Web Sitesi</button><button type="button" role="tab" data-p="mobil" class="" aria-selected="false">Mobil Uygulama</button><button type="button" role="tab" data-p="oyun" class="" aria-selected="false">Oyun</button><button type="button" role="tab" data-p="bakim" class="" aria-selected="false">Bakım &amp; Ajans</button></div>
+<div id="planWrap">
+  <div class="plans" data-panel="web" role="tabpanel">
+      <div class="spot plan">
+            <h3>Dijital Vitrin</h3><p class="desc">Tek sayfalık tanıtım sitesi. Yeni açılan işletmeler için.</p>
+      <div class="quote-box"><span>Size özel fiyat</span><b>Ücretsiz Teklif</b><em>⏱ 1–2 hafta</em></div>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Tek sayfa tasarım</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Mobil uyumlu</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>WhatsApp + arama butonu</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Google Haritalar konumu</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Temel SEO</span></li>        <li class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Yönetim paneli</span></li>      </ul>
+      <a href="#" data-proto="1" class="btn btn-ghost" data-pick="Dijital Vitrin" data-subject="Web Sitesi">Teklif Al</a>
+    </div>
+      <div class="spot plan">
+            <h3>Esnaf Paketi</h3><p class="desc">Hizmetlerini, fotoğraflarını ve iletişimini öne çıkarmak isteyen esnaf.</p>
+      <div class="quote-box"><span>Size özel fiyat</span><b>Ücretsiz Teklif</b><em>⏱ 2–3 hafta</em></div>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>5 sayfaya kadar</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Galeri ve hizmet sayfaları</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Google İşletme Profili kurulumu</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Alan adı + hosting + SSL ilk yıl</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>2 revizyon turu</span></li>              </ul>
+      <a href="#" data-proto="1" class="btn btn-ghost" data-pick="Esnaf Paketi" data-subject="Web Sitesi">Teklif Al</a>
+    </div>
+      <div class="spot plan pop">
+      <span class="ribbon">EN ÇOK TERCİH EDİLEN</span>      <h3>Profesyonel Kurumsal</h3><p class="desc">İçeriği kendiniz yönettiğiniz, çok sayfalı kurumsal site.</p>
+      <div class="quote-box"><span>Size özel fiyat</span><b>Ücretsiz Teklif</b><em>⏱ 3–4 hafta</em></div>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>10 sayfaya kadar</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Yönetim paneli</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Blog / haber</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Çok dil seçeneği</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Hız ve SEO optimizasyonu</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Analytics + Search Console</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>3 revizyon turu</span></li>              </ul>
+      <a href="#" data-proto="1" class="btn btn-primary" data-pick="Profesyonel Kurumsal" data-subject="Web Sitesi">Teklif Al</a>
+    </div>
+      <div class="spot plan">
+            <h3>Randevu &amp; Menü</h3><p class="desc">Kafe, restoran, klinik, berber ve güzellik salonları için.</p>
+      <div class="quote-box"><span>Size özel fiyat</span><b>Ücretsiz Teklif</b><em>⏱ 3–5 hafta</em></div>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>QR menü veya online randevu</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Yönetim paneli</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Hatırlatma bildirimleri</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Personel ve saat yönetimi</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Kurumsal site dahil</span></li>              </ul>
+      <a href="#" data-proto="1" class="btn btn-ghost" data-pick="Randevu &amp; Menü" data-subject="Web Sitesi">Teklif Al</a>
+    </div>
+      <div class="spot plan">
+            <h3>E-Ticaret Başlangıç</h3><p class="desc">Online satış yapmak isteyen yerel mağazalar.</p>
+      <div class="quote-box"><span>Size özel fiyat</span><b>Ücretsiz Teklif</b><em>⏱ 4–6 hafta</em></div>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Sınırsız ürün</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Sanal POS</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Kargo entegrasyonu</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Stok ve sipariş paneli</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Kupon / kampanya</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>30 gün ücretsiz destek</span></li>              </ul>
+      <a href="#" data-proto="1" class="btn btn-ghost" data-pick="E-Ticaret Başlangıç" data-subject="Web Sitesi">Teklif Al</a>
+    </div>
+    </div>
+  <div class="plans" data-panel="mobil" role="tabpanel" hidden>
+      <div class="spot plan">
+            <h3>MVP</h3><p class="desc">Fikrinizi test etmek için çekirdek özellikli ilk sürüm.</p>
+      <div class="quote-box"><span>Size özel fiyat</span><b>Ücretsiz Teklif</b><em>⏱ 4–6 hafta</em></div>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>iOS + Android (tek kod)</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>8 ekrana kadar</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Üyelik / giriş</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Temel yönetim paneli</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Google Play yayını</span></li>        <li class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>App Store yayını</span></li>      </ul>
+      <a href="#" data-proto="1" class="btn btn-ghost" data-pick="MVP" data-subject="Mobil Uygulama">Teklif Al</a>
+    </div>
+      <div class="spot plan pop">
+      <span class="ribbon">EN ÇOK TERCİH EDİLEN</span>      <h3>Profesyonel</h3><p class="desc">Mağazalara çıkmaya hazır, tam özellikli uygulama.</p>
+      <div class="quote-box"><span>Size özel fiyat</span><b>Ücretsiz Teklif</b><em>⏱ 8–12 hafta</em></div>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>iOS + Android</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>20 ekrana kadar</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Push bildirim</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Online ödeme / abonelik</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Harita ve konum</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>App Store + Google Play yayını</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>60 gün ücretsiz destek</span></li>              </ul>
+      <a href="#" data-proto="1" class="btn btn-primary" data-pick="Profesyonel" data-subject="Mobil Uygulama">Teklif Al</a>
+    </div>
+      <div class="spot plan">
+            <h3>Platform</h3><p class="desc">Pazaryeri, çok taraflı abonelik sistemi veya kurumsal uygulama.</p>
+      <div class="quote-box"><span>Size özel fiyat</span><b>Ücretsiz Teklif</b><em>⏱ 12+ hafta</em></div>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Müşteri + hizmet veren uygulamaları</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Web yönetim paneli</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Abonelik ve komisyon altyapısı</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Mesajlaşma</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Analitik</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Ölçeklenebilir sunucu</span></li>              </ul>
+      <a href="#" data-proto="1" class="btn btn-ghost" data-pick="Platform" data-subject="Mobil Uygulama">Teklif Al</a>
+    </div>
+    </div>
+  <div class="plans" data-panel="oyun" role="tabpanel" hidden>
+      <div class="spot plan">
+            <h3>Hiper-Casual</h3><p class="desc">Tek mekanikli, hızlı oynanan 2D mobil oyun.</p>
+      <div class="quote-box"><span>Size özel fiyat</span><b>Ücretsiz Teklif</b><em>⏱ 4–6 hafta</em></div>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Tek ana mekanik</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>20+ bölüm</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Reklam entegrasyonu</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Skor ve başarımlar</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Google Play yayını</span></li>        <li class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Özel karakter animasyonu</span></li>      </ul>
+      <a href="#" data-proto="1" class="btn btn-ghost" data-pick="Hiper-Casual" data-subject="Oyun">Teklif Al</a>
+    </div>
+      <div class="spot plan pop">
+      <span class="ribbon">EN ÇOK TERCİH EDİLEN</span>      <h3>2D Bulmaca / Eğitim</h3><p class="desc">Bölüm ilerlemeli, ekonomili bulmaca ya da çocuk eğitim oyunu.</p>
+      <div class="quote-box"><span>Size özel fiyat</span><b>Ücretsiz Teklif</b><em>⏱ 8–12 hafta</em></div>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Harita / bölüm ilerlemesi</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Jeton ve ödül ekonomisi</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Uygulama içi satın alma</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Ebeveyn kontrolü (çocuk oyunları)</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Karakter tasarımı</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>İki mağazada yayın</span></li>              </ul>
+      <a href="#" data-proto="1" class="btn btn-primary" data-pick="2D Bulmaca / Eğitim" data-subject="Oyun">Teklif Al</a>
+    </div>
+      <div class="spot plan">
+            <h3>3D / Online</h3><p class="desc">3B sahneli veya çok oyunculu projeler. Kapsama göre planlanır.</p>
+      <div class="quote-box"><span>Size özel fiyat</span><b>Ücretsiz Teklif</b><em>⏱ Kapsama göre</em></div>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Unity 3D</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Çok oyunculu altyapı</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>3B model üretim hattı</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Sunucu ve eşleştirme</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Prototip → yayın planı</span></li>              </ul>
+      <a href="#" data-proto="1" class="btn btn-ghost" data-pick="3D / Online" data-subject="Oyun">Teklif Al</a>
+    </div>
+    </div>
+  <div class="plans" data-panel="bakim" role="tabpanel" hidden>
+      <div class="spot plan">
+            <h3>Bakım</h3><p class="desc">Siteniz/uygulamanız güvende ve güncel kalsın.</p>
+      <div class="quote-box"><span>Size özel fiyat</span><b>Ücretsiz Teklif</b><em>⏱ Aylık</em></div>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Aylık güncelleme</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Haftalık yedek</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Güvenlik izleme</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Ayda 2 saat küçük değişiklik</span></li>        <li class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Sosyal medya yönetimi</span></li>      </ul>
+      <a href="#" data-proto="1" class="btn btn-ghost" data-pick="Bakım" data-subject="Bakım &amp; Destek">Teklif Al</a>
+    </div>
+      <div class="spot plan pop">
+      <span class="ribbon">EN ÇOK TERCİH EDİLEN</span>      <h3>Bakım Pro</h3><p class="desc">Sürekli gelişen projeler için öncelikli destek.</p>
+      <div class="quote-box"><span>Size özel fiyat</span><b>Ücretsiz Teklif</b><em>⏱ Aylık</em></div>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Bakım paketindeki her şey</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Ayda 6 saat geliştirme</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Öncelikli (aynı gün) destek</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Aylık performans ve SEO raporu</span></li>              </ul>
+      <a href="#" data-proto="1" class="btn btn-primary" data-pick="Bakım Pro" data-subject="Bakım &amp; Destek">Teklif Al</a>
+    </div>
+      <div class="spot plan">
+            <h3>4E Ajans</h3><p class="desc">Bakım + sosyal medya: ürününüzü büyütelim.</p>
+      <div class="quote-box"><span>Size özel fiyat</span><b>Ücretsiz Teklif</b><em>⏱ Aylık</em></div>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Bakım Pro dahil</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Aylık Reels / TikTok videoları</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Gönderi ve hikâye tasarımları</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>İçerik takvimi</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Aylık büyüme raporu</span></li>              </ul>
+      <a href="#" data-proto="1" class="btn btn-ghost" data-pick="4E Ajans" data-subject="Bakım &amp; Destek">Teklif Al</a>
+    </div>
+    </div>
+</div>
+  </div>
+</section>
+
+<section id="blog" class="alt">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="eyebrow">Blog</span><h2>İşletmenizi dijitalde <span class="grad-text">büyütecek rehberler.</span></h2></div>
+    <div class="posts"><article class="spot post-card rv">
+  <a href="#" data-proto="1" class="post-link">
+    <div class="post-thumb"><div class="post-art" aria-hidden="true"><span>Web Tasarım</span></div></div>
+    <div class="post-body">
+      <div class="post-meta"><span class="tag">Web Tasarım</span><time datetime="2026-12-04">4 Aralık 2026</time><span>· 7 dk okuma</span></div>
+      <h3>Samsun&#039;da web sitesi yaptırırken dikkat edilmesi gereken 10 şey</h3>
+      <p>Alan adı sahipliğinden mobil uyuma, yönetim panelinden yasal metinlere kadar web sitesi yaptırmadan önce sormanız gereken soruları derledik.</p>
+      <span class="more">Devamını oku <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="spot post-card rv">
+  <a href="#" data-proto="1" class="post-link">
+    <div class="post-thumb"><div class="post-art" aria-hidden="true"><span>Sektörel Çözümler</span></div></div>
+    <div class="post-body">
+      <div class="post-meta"><span class="tag">Sektörel Çözümler</span><time datetime="2026-12-04">4 Aralık 2026</time><span>· 6 dk okuma</span></div>
+      <h3>QR menü nedir, kafe ve restoranlara ne kazandırır?</h3>
+      <p>QR menünün nasıl çalıştığını, işletmelere sağladığı avantajları, dikkat edilmesi gereken noktaları ve kurulum adımlarını anlattık.</p>
+      <span class="more">Devamını oku <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="spot post-card rv">
+  <a href="#" data-proto="1" class="post-link">
+    <div class="post-thumb"><div class="post-art" aria-hidden="true"><span>SEO</span></div></div>
+    <div class="post-body">
+      <div class="post-meta"><span class="tag">SEO</span><time datetime="2026-12-04">4 Aralık 2026</time><span>· 8 dk okuma</span></div>
+      <h3>Google Haritalar&#039;da işletmenizi üst sıralara taşımanın yolları (Yerel SEO)</h3>
+      <p>Google İşletme Profilinizi eksiksiz doldurmaktan yorum yönetimine, web sitenizdeki yerel sinyallerden tutarlı işletme bilgilerine kadar yerel SEO rehberi.</p>
+      <span class="more">Devamını oku <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+</div>
+    <div class="sec-more rv"><a href="#" data-proto="1" class="btn btn-ghost">Tüm yazılar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  </div>
+</section>
+
+<section id="sss">
+  <div class="wrap">
+    <div class="sec-head center rv"><span class="eyebrow">Sıkça Sorulanlar</span><h2>Aklınızdaki <span class="grad-text">sorular.</span></h2></div>
+    <div class="faq">
+  <div class="qa rv open"><button type="button" aria-expanded="true"><span>Bir web sitesi kaç günde hazır olur?</span><span class="pm" aria-hidden="true"></span></button>
+  <div class="ans"><div><div class="ans-body"><p>Tek sayfalık tanıtım siteleri genellikle 1–2 haftada, kurumsal siteler 2–4 haftada, e-ticaret siteleri 4–6 haftada yayına alınır. Süre, içeriklerin (metin ve görseller) bize ulaşma hızına da bağlıdır.</p></div></div></div></div>
+  <div class="qa rv"><button type="button" aria-expanded="false"><span>Fiyatlar nasıl belirleniyor?</span><span class="pm" aria-hidden="true"></span></button>
+  <div class="ans"><div><div class="ans-body"><p>Her projenin kapsamı farklı olduğu için sabit fiyat yerine size özel teklif hazırlıyoruz. Ücretsiz ön görüşmeden sonra 24 saat içinde yazılı teklifimizi iletiyoruz; teklif almak sizi hiçbir şekilde bağlamaz.</p></div></div></div></div>
+  <div class="qa rv"><button type="button" aria-expanded="false"><span>Ödeme nasıl yapılıyor?</span><span class="pm" aria-hidden="true"></span></button>
+  <div class="ans"><div><div class="ans-body"><p>Proje bedeli genellikle başlangıç, tasarım onayı ve teslim aşamalarına bölünerek ödenir. Bakım ve ajans paketleri aylık faturalandırılır. Ödeme planı teklifte yazılı olarak belirtilir.</p></div></div></div></div>
+  <div class="qa rv"><button type="button" aria-expanded="false"><span>Kaynak kod ve alan adı kime ait olur?</span><span class="pm" aria-hidden="true"></span></button>
+  <div class="ans"><div><div class="ans-body"><p>Size. Ödemeler tamamlandığında kaynak kod, alan adı, hosting ve mağaza hesapları sizin adınıza devredilir.</p></div></div></div></div>
+  <div class="qa rv"><button type="button" aria-expanded="false"><span>Siteyi sonradan kendim güncelleyebilir miyim?</span><span class="pm" aria-hidden="true"></span></button>
+  <div class="ans"><div><div class="ans-body"><p>Yönetim paneli içeren paketlerde metinleri, görselleri, sayfaları, menüyü ve her sayfanın Google'da görünen başlığını kendiniz güncelleyebilirsiniz.</p></div></div></div></div>
+</div>
+    <div class="sec-more center rv"><a href="#" data-proto="1" class="btn btn-ghost">Tüm sorular <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  </div>
+</section>
+
+<section class="cta-sec">
+  <div class="wrap">
+    <div class="band rv">
+      <span class="eyebrow">Hazır mısınız?</span>
+      <h2 style="margin-top:14px">Projenizi <span class="grad-text">birlikte</span> başlatalım.</h2>
+      <p>Ücretsiz ön görüşmede fikrinizi dinliyor, yol haritası ve size özel teklif hazırlıyoruz.</p>
+      <div class="band-ctas">
+        <a href="#" data-proto="1" class="btn btn-primary magnetic">Ücretsiz Teklif Al <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a href="https://wa.me/905520777565?text=Merhaba%2C%20bilgi%20almak%20istiyorum." class="btn btn-ghost" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg> WhatsApp</a>      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a href="index.html" class="foot-brand" aria-label="Ana sayfa"><img class="foot-logo" src="assets/img/logo-tam.webp" alt="4E Yazılım logosu" width="300" height="225" loading="lazy"></a>
+        <p>Web sitesi, mobil uygulama, oyun ve dijital ajans hizmetleri. Fikrini koda, kodu kazanca dönüştürüyoruz.</p>
+        <div class="socials">
+          <a href="https://www.instagram.com/4eajans/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg></a>          <a href="https://wa.me/905520777565?text=Merhaba%2C%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg></a>          <a href="mailto:4eyazilim@gmail.com" aria-label="E-posta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg></a>        </div>
+      </div>
+      <div><h2 class="fh">Hizmetler</h2><ul>
+        <li><a href="#" data-proto="1">Web Sitesi Tasarımı</a></li><li><a href="#" data-proto="1">Mobil Uygulama Geliştirme</a></li><li><a href="#" data-proto="1">E-Ticaret Sitesi</a></li><li><a href="#" data-proto="1">Oyun Geliştirme</a></li><li><a href="#" data-proto="1">SEO Hizmeti</a></li><li><a href="#" data-proto="1">Sosyal Medya Yönetimi</a></li>      </ul></div>
+      <div><h2 class="fh">Kurumsal</h2><ul>
+        <li><a href="#" data-proto="1">Hakkımızda</a></li><li><a href="projeler.html">Projeler</a></li><li><a href="#" data-proto="1">Paketler</a></li><li><a href="#" data-proto="1">Blog</a></li><li><a href="#" data-proto="1">Sıkça Sorulan Sorular</a></li><li><a href="#" data-proto="1">Teklif Al</a></li>      </ul></div>
+      <div><h2 class="fh">İletişim</h2><ul class="foot-contact">
+        <li><a href="tel:+905520777565"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg> 0552 077 75 65</a></li>        <li><a href="mailto:4eyazilim@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg> 4eyazilim@gmail.com</a></li>        <li><a href="https://www.instagram.com/4eajans/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg> @4eajans</a></li>        <li><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-6 8-13a8 8 0 0 0-16 0c0 7 8 13 8 13z"/><circle cx="12" cy="9" r="3"/></svg> Samsun · Türkiye geneline uzaktan hizmet</span></li>
+      </ul></div>
+    </div>
+    <div class="copy">
+      <span>© 2026 4E Yazılım. Tüm hakları saklıdır.</span>
+      <span class="legal-links"><a href="#" data-proto="1">KVKK Aydınlatma Metni</a><a href="#" data-proto="1">Gizlilik Politikası</a><a href="#" data-proto="1">Çerez Politikası</a></span>
+    </div>
+  </div>
+</footer>
+<a class="wa-float" href="https://wa.me/905520777565?text=Merhaba%2C%204E%20Yaz%C4%B1l%C4%B1m%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener" aria-label="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg></a>
+<button class="to-top" id="toTop" aria-label="Yukarı çık"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<script src="assets/js/site.js?v=387960" defer></script>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[download],a[data-proto]');if(!a)return;e.preventDefault();var t=document.createElement('div');t.textContent=a.hasAttribute('download')?'Prototipte APK indirme kapalı; canlı sitede bu düğme APK’yı indirir.':'Bu sayfa prototipte yok.';t.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:999;background:#15120d;color:#f4efe3;border:1px solid rgba(212,175,55,.5);padding:12px 18px;border-radius:14px;font:14px Inter,sans-serif;box-shadow:0 20px 50px -10px #000';document.body.appendChild(t);setTimeout(function(){t.remove()},3200)});</script></body>
+</html>
