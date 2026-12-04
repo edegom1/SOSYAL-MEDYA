@@ -2294,7 +2294,7 @@ function setLang(L){trTree(document.body,true);S.lang=L;save();document.document
 var _mo=new MutationObserver(function(ms){if(_lock||(S.lang||'tr')==='tr')return;
   ms.forEach(function(m){if(m.type==='characterData')trNode(m.target);else m.addedNodes.forEach(function(a){if(a.nodeType===3)trNode(a);else if(a.nodeType===1)trTree(a,false)})})});
 (function(){var ss=document.querySelectorAll('.langsel');
-  if(!S.lang&&!S.name){var nl=(typeof navigator!=='undefined'&&navigator.language||'tr').slice(0,2).toLowerCase();S.lang=LI[nl]!==undefined?nl:'tr'}
+  if(!S.lang&&!S.name){S.lang='tr'}
   if(LI[S.lang]===undefined)S.lang='tr';
   ss.forEach(function(s){LANGS.forEach(function(l){var o=document.createElement('option');o.value=l[0];o.textContent=l[1];s.appendChild(o)});s.value=S.lang;s.onchange=function(){setLang(s.value)}});
   _mo.observe(document.body,{childList:true,subtree:true,characterData:true});
