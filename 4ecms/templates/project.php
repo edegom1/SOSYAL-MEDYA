@@ -6,11 +6,12 @@ $game = !empty($d['game']) ? $d['game'] : (preg_match('~^https?://~', $d['game_u
 $ratio = in_array($d['game_ratio'] ?? '', ['16/9', '9/16', '4/3', '1/1'], true) ? $d['game_ratio'] : '16/9';
 $apkRel = '/indir/' . basename((string) $page['path']) . '.apk'; $apkFile = dirname(__DIR__) . $apkRel;
 $apk = is_file($apkFile) ? ['url' => $apkRel, 'size' => number_format(filesize($apkFile) / 1048576, 1, ',', '.') . ' MB'] : null;
+$pwa = $game && str_starts_with((string) $game, '/oyunlar/') && is_file(dirname(__DIR__) . dirname((string) $game) . '/manifest.webmanifest');
 $features = list_lines($d['features'] ?? []); $tech = list_lines($d['tech'] ?? []);
 $others = array_values(array_filter(contents('project'), fn($p) => $p['id'] != $page['id']));
 $toc = []; $body = add_heading_ids($page['body'], $toc);
 partial('page-hero', ['seo' => $seo, 'title' => $page['title'], 'eyebrow' => $d['tag'] ?? 'Proje', 'lead' => $page['summary'],
-  'actions' => ($apk ? '<a href="' . e($apk['url']) . '" class="btn btn-primary" download rel="nofollow">⬇ Android için indir (APK)</a>' : '') . (!empty($d['link']) ? '<a href="' . e($d['link']) . '" class="btn btn-primary" target="_blank" rel="noopener">Projeyi görüntüle ' . icon('arrow') . '</a>' : '')
+  'actions' => ($pwa ? '<a href="#ios" class="btn btn-ghost">🍎 iOS için indir</a>' : '') . ($apk ? '<a href="' . e($apk['url']) . '" class="btn btn-primary" download rel="nofollow">⬇ Android için indir (APK)</a>' : '') . (!empty($d['link']) ? '<a href="' . e($d['link']) . '" class="btn btn-primary" target="_blank" rel="noopener">Projeyi görüntüle ' . icon('arrow') . '</a>' : '')
     . '<a href="/teklif-al?mesaj=' . rawurlencode('Merhaba, "' . $page['title'] . '" benzeri bir proje için teklif almak istiyorum.') . '#form" class="btn ' . (empty($d['link']) && !$apk ? 'btn-primary' : 'btn-ghost') . '">Benzer bir proje istiyorum</a>']);
 ?>
 <section class="detail">
@@ -33,6 +34,14 @@ partial('page-hero', ['seo' => $seo, 'title' => $page['title'], 'eyebrow' => $d[
         <p class="muted-small">Oyun tarayıcınızda çalışır; kurulum gerekmez. Telefonda en iyi deneyim için tam ekranı kullanın.</p>
       </div>
       <?php endif; ?>
+      <?php if ($pwa): ?>
+      <div class="ios-box rv" id="ios">
+        <h2>iPhone / iPad: tarayıcıdan indir</h2>
+        <p>App Store gerekmez. Oyunu Safari ile açıp ana ekranınıza uygulama gibi ekleyebilirsiniz.</p>
+        <ol><li>Aşağıdaki düğmeyle oyunu <strong>Safari</strong>'de açın.</li><li>Alttaki <strong>Paylaş</strong> (□↑) simgesine dokunun.</li><li><strong>Ana Ekrana Ekle</strong> seçeneğini seçin ve <strong>Ekle</strong>'ye basın.</li></ol>
+        <a href="<?= e($game) ?>" class="btn btn-primary" rel="nofollow">🍎 iOS için tarayıcıda aç</a>
+      </div>
+      <?php endif; ?>
       <article class="prose rv"><?= $body ?></article>
       <?php if ($features): ?><div class="feat-box rv"><h2>Öne çıkan özellikler</h2><ul class="feat-grid"><?php foreach ($features as $f): ?><li><?= icon('check') ?><span><?= e($f) ?></span></li><?php endforeach; ?></ul></div><?php endif; ?>
     </div>
@@ -45,6 +54,7 @@ partial('page-hero', ['seo' => $seo, 'title' => $page['title'], 'eyebrow' => $d[
       <?php if ($apk): ?><a href="<?= e($apk['url']) ?>" class="btn btn-primary" download rel="nofollow">⬇ Android için indir</a>
       <p class="muted-small">APK · <?= e($apk['size']) ?> · Kurulum için telefonda "bilinmeyen kaynaklardan yükleme" izni gerekir. Test sürümüdür.</p><?php endif; ?>
       <?php if ($game): ?><a href="#oyna" class="btn btn-primary">▶ Oyunu oyna</a><?php endif; ?>
+      <?php if ($pwa): ?><a href="#ios" class="btn btn-ghost">🍎 iOS için indir</a><?php endif; ?>
       <a href="/teklif-al#form" class="btn <?= $game ? 'btn-ghost' : 'btn-primary' ?>">Teklif Al</a>
     </aside>
   </div>

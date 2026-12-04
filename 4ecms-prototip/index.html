@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="image" href="assets/img/logo-amblem.webp">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=388016">
+<link rel="stylesheet" href="assets/css/site.css?v=389260">
 
 </head>
 <body class="is-home tpl-layout">
@@ -209,13 +209,32 @@
   </div>
 </section>
 
+<section id="tanitim" class="promo-sec">
+  <div class="wrap promo">
+    <figure class="promo-video rv">
+      <video controls playsinline preload="none" poster="assets/video/tanitim-poster.jpg" width="478" height="850" aria-label="4E Yazılım tanıtım videosu">
+        <source src="assets/video/tanitim.mp4" type="video/mp4">
+      </video>
+    </figure>
+    <div class="promo-text rv">
+      <span class="eyebrow">Tanıtım</span>
+      <h2>Gördünüz mü? <span class="grad-text">4E Yazılım</span> 20 saniyede.</h2>
+      <p>Web sitesinden e-ticarete, mobil uygulamadan özel yazılıma kadar neler yaptığımızı kısa videoda izleyin; ardından ürettiğimiz projelere göz atın.</p>
+      <div class="promo-actions"><a href="projeler.html" class="btn btn-primary">Projelerimizi inceleyin <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a href="#" data-proto="1" class="btn btn-ghost">Teklif Al</a></div>
+    </div>
+  </div>
+</section>
+
 <section id="projeler">
   <div class="wrap">
     <div class="sec-head rv">
-      <span class="eyebrow">Projeler & Ürünler</span>
-      <h2>Kendi ürünlerimizi de <span class="grad-text">biz geliştiriyoruz.</span></h2>
+      <span class="eyebrow">Projelerimiz</span>
+      <h2>Fikirleri çalışan <span class="grad-text">dijital ürünlere</span> dönüştürüyoruz.</h2>
       <p>Müşteri projelerinin yanında abonelikle satılan platformlar ve mağazalara çıkacak oyunlar geliştiriyoruz.</p>
     </div>
+        <div class="filters rv" data-target="#works" role="group" aria-label="Projeleri filtrele">
+      <button type="button" class="on" data-f="all" aria-pressed="true">Tümü</button>
+      <button type="button" data-f="app" aria-pressed="false">Uygulamalar</button><button type="button" data-f="game" aria-pressed="false">Oyunlar</button><button type="button" data-f="media" aria-pressed="false">Müzik &amp; Video</button>    </div>
     <div class="works" id="works"><article class="spot work rv" data-k="saas app">
   <a class="work-link" href="#" data-proto="1" aria-label="İmece projesini incele"></a>
   <div class="work-visual">
@@ -246,7 +265,7 @@
     <img class="cover" src="assets/img/projeler/kapak-humafall.svg" alt="HumaFall — proje kapak görseli" width="640" height="400" loading="lazy" decoding="async">
       </div>
   <div class="work-body">
-    <div class="work-meta"><span class="tag">Arcade Oyun</span><span class="badges"><span class="status st-play">▶ Oynanabilir</span><span class="status st-proto">Prototip</span></span></div>
+    <div class="work-meta"><span class="tag">Arcade Oyun</span><span class="badges"><span class="status st-play">▶ Oynanabilir</span><span class="status st-active">Aktif</span></span></div>
     <h3>HumaFall</h3>
     <p>Türk kültüründeki Hüma kuşundan ilham alan, sürükleyerek kontrol edilen, her yaşa uygun süzülme oyunu.</p>
     <span class="more">Projeyi incele <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>

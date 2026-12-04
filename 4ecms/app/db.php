@@ -22,6 +22,7 @@ function db(): PDO
     data_migrate_v3($pdo);
     data_migrate_v4($pdo);
     data_migrate_v5($pdo);
+    data_migrate_v6($pdo);
     return $pdo;
 }
 
@@ -183,6 +184,21 @@ function data_migrate_v5(PDO $pdo): void
         $pdo->prepare('UPDATE contents SET data = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')->execute([json_encode($d, JSON_UNESCAPED_UNICODE), $huma['id']]);
     }
     $pdo->prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('data_version', '5')")->execute();
+    setting('__reset');
+    if (function_exists('cache_clear')) cache_clear();
+}
+
+/** v6 (Aralık 2026): HumaFall artık oynanabilir ve indirilebilir -> durum "Prototip" yerine "Aktif". */
+function data_migrate_v6(PDO $pdo): void
+{
+    $v = (int) ($pdo->query("SELECT value FROM settings WHERE key = 'data_version'")->fetchColumn() ?: 1);
+    if ($v < 5 || $v >= 6) return;
+    $huma = content_by_path('/projeler/humafall', false);
+    if ($huma && ($huma['data']['status'] ?? '') === 'proto') {
+        $d = $huma['data']; $d['status'] = 'active';
+        $pdo->prepare('UPDATE contents SET data = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')->execute([json_encode($d, JSON_UNESCAPED_UNICODE), $huma['id']]);
+    }
+    $pdo->prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('data_version', '6')")->execute();
     setting('__reset');
     if (function_exists('cache_clear')) cache_clear();
 }

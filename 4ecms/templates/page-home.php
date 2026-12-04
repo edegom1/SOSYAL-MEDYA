@@ -78,13 +78,37 @@ $steps = [['Keşif', 'İhtiyacı, hedef kitleyi ve kapsamı birlikte netleştiri
 </section>
 <?php endif; ?>
 
+<section id="tanitim" class="promo-sec">
+  <div class="wrap promo">
+    <figure class="promo-video rv">
+      <video controls playsinline preload="none" poster="/assets/video/tanitim-poster.jpg" width="478" height="850" aria-label="4E Yazılım tanıtım videosu">
+        <source src="/assets/video/tanitim.mp4" type="video/mp4">
+      </video>
+    </figure>
+    <div class="promo-text rv">
+      <span class="eyebrow">Tanıtım</span>
+      <h2>Gördünüz mü? <span class="grad-text">4E Yazılım</span> 20 saniyede.</h2>
+      <p>Web sitesinden e-ticarete, mobil uygulamadan özel yazılıma kadar neler yaptığımızı kısa videoda izleyin; ardından ürettiğimiz projelere göz atın.</p>
+      <div class="promo-actions"><a href="/projeler" class="btn btn-primary">Projelerimizi inceleyin <?= icon('arrow') ?></a><a href="/teklif-al" class="btn btn-ghost">Teklif Al</a></div>
+    </div>
+  </div>
+</section>
+
 <?php if ($projects): ?>
 <section id="projeler">
   <div class="wrap">
     <div class="sec-head rv">
-      <span class="eyebrow">Projeler & Ürünler</span>
-      <h2>Kendi ürünlerimizi de <span class="grad-text">biz geliştiriyoruz.</span></h2>
+      <span class="eyebrow">Projelerimiz</span>
+      <h2>Fikirleri çalışan <span class="grad-text">dijital ürünlere</span> dönüştürüyoruz.</h2>
       <p>Müşteri projelerinin yanında abonelikle satılan platformlar ve mağazalara çıkacak oyunlar geliştiriyoruz.</p>
+    </div>
+    <?php
+    $pcats = ['app' => 'Uygulamalar', 'game' => 'Oyunlar', 'media' => 'Müzik & Video', 'web' => 'Web Siteleri'];
+    $pused = array_unique(array_map(fn($p) => $p['data']['category'] ?? '', $projects));
+    ?>
+    <div class="filters rv" data-target="#works" role="group" aria-label="Projeleri filtrele">
+      <button type="button" class="on" data-f="all" aria-pressed="true">Tümü</button>
+      <?php foreach ($pcats as $k => $l): if (in_array($k, $pused, true) || ($k === 'app' && in_array('saas', $pused, true))): ?><button type="button" data-f="<?= $k ?>" aria-pressed="false"><?= e($l) ?></button><?php endif; endforeach; ?>
     </div>
     <div class="works" id="works"><?php foreach ($projects as $p) partial('project-card', ['p' => $p]); ?></div>
     <div class="sec-more rv"><a href="/projeler" class="btn btn-ghost">Tüm projeler <?= icon('arrow') ?></a></div>
