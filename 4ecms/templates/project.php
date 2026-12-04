@@ -1,0 +1,54 @@
+<?php
+$d = $page['data'];
+$stl = ['live' => 'Yayında', 'active' => 'Aktif', 'beta' => 'Beta', 'dev' => 'Geliştiriliyor', 'proto' => 'Prototip'];
+$isIcon = ($d['image_mode'] ?? '') === 'icon';
+$game = !empty($d['game']) ? $d['game'] : (preg_match('~^https?://~', $d['game_url'] ?? '') ? $d['game_url'] : '');
+$ratio = in_array($d['game_ratio'] ?? '', ['16/9', '9/16', '4/3', '1/1'], true) ? $d['game_ratio'] : '16/9';
+$features = list_lines($d['features'] ?? []); $tech = list_lines($d['tech'] ?? []);
+$others = array_values(array_filter(contents('project'), fn($p) => $p['id'] != $page['id']));
+$toc = []; $body = add_heading_ids($page['body'], $toc);
+partial('page-hero', ['seo' => $seo, 'title' => $page['title'], 'eyebrow' => $d['tag'] ?? 'Proje', 'lead' => $page['summary'],
+  'actions' => (!empty($d['link']) ? '<a href="' . e($d['link']) . '" class="btn btn-primary" target="_blank" rel="noopener">Projeyi görüntüle ' . icon('arrow') . '</a>' : '')
+    . '<a href="/teklif-al?mesaj=' . rawurlencode('Merhaba, "' . $page['title'] . '" benzeri bir proje için teklif almak istiyorum.') . '#form" class="btn ' . (empty($d['link']) ? 'btn-primary' : 'btn-ghost') . '">Benzer bir proje istiyorum</a>']);
+?>
+<section class="detail">
+  <div class="wrap layout-side">
+    <div class="detail-main">
+      <div class="proj-cover rv<?= $page['image'] && !$isIcon ? ' has-img' : '' ?>">
+        <?php if ($page['image'] && $isIcon): ?><div class="art <?= e($d['art'] ?? 'a-imece') ?>"></div><img class="app-icon big" src="<?= e(media_url($page['image'])) ?>" alt="<?= e($page['image_alt'] ?: $page['title'] . ' ikonu') ?>" width="200" height="200">
+        <?php elseif ($page['image']): ?><img src="<?= e(media_url($page['image'])) ?>" alt="<?= e($page['image_alt'] ?: $page['title']) ?>" width="1200" height="630">
+        <?php else: ?><div class="art <?= e($d['art'] ?? 'a-imece') ?>"></div><div class="mono" aria-hidden="true"><?= nl2br(e($d['mono'] ?? $page['title'])) ?></div><?php endif; ?>
+      </div>
+      <?php if ($game): ?>
+      <div class="game-box rv" id="oyna">
+        <div class="game-head"><h2><?= e($page['title']) ?>'ı hemen oyna</h2><button type="button" class="btn btn-ghost btn-sm" data-game-fs>⛶ Tam ekran</button></div>
+        <div class="game-frame" style="aspect-ratio:<?= e($ratio) ?>" data-src="<?= e($game) ?>">
+          <button type="button" class="game-start" data-game-start>
+            <?php if ($page['image']): ?><img src="<?= e(media_url($page['image'])) ?>" alt="" width="120" height="120" class="<?= $isIcon ? 'app-icon' : '' ?>"><?php endif; ?>
+            <span class="play-btn" aria-hidden="true">▶</span><span>Oyunu başlat</span>
+          </button>
+        </div>
+        <p class="muted-small">Oyun tarayıcınızda çalışır; kurulum gerekmez. Telefonda en iyi deneyim için tam ekranı kullanın.</p>
+      </div>
+      <?php endif; ?>
+      <article class="prose rv"><?= $body ?></article>
+      <?php if ($features): ?><div class="feat-box rv"><h2>Öne çıkan özellikler</h2><ul class="feat-grid"><?php foreach ($features as $f): ?><li><?= icon('check') ?><span><?= e($f) ?></span></li><?php endforeach; ?></ul></div><?php endif; ?>
+    </div>
+    <aside class="side-box">
+      <dl class="proj-facts">
+        <?php if (!empty($stl[$d['status'] ?? ''])): ?><dt>Durum</dt><dd><span class="status st-<?= e($d['status']) ?>"><?= e($stl[$d['status']]) ?></span></dd><?php endif; ?>
+        <?php if (!empty($d['tag'])): ?><dt>Tür</dt><dd><?= e($d['tag']) ?></dd><?php endif; ?>
+        <?php if ($tech): ?><dt>Teknoloji</dt><dd class="chips"><?php foreach ($tech as $t): ?><span><?= e($t) ?></span><?php endforeach; ?></dd><?php endif; ?>
+      </dl>
+      <?php if ($game): ?><a href="#oyna" class="btn btn-primary">▶ Oyunu oyna</a><?php endif; ?>
+      <a href="/teklif-al#form" class="btn <?= $game ? 'btn-ghost' : 'btn-primary' ?>">Teklif Al</a>
+    </aside>
+  </div>
+</section>
+<?php if ($others): ?>
+<section class="alt related"><div class="wrap">
+  <div class="sec-head rv"><span class="eyebrow">Diğer projeler</span><h2>Portföyümüzden <span class="grad-text">diğer işler.</span></h2></div>
+  <div class="works"><?php foreach (array_slice($others, 0, 3) as $p) partial('project-card', ['p' => $p]); ?></div>
+</div></section>
+<?php endif; ?>
+<?php partial('cta-band'); ?>
