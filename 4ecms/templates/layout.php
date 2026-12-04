@@ -13,7 +13,7 @@ $isHome = $page && $page['path'] === '/';
 <link rel="canonical" href="<?= e($seo['canonical']) ?>">
 <link rel="alternate" hreflang="tr-TR" href="<?= e($seo['canonical']) ?>">
 <link rel="alternate" hreflang="x-default" href="<?= e($seo['canonical']) ?>">
-<meta name="theme-color" content="#060a14">
+<meta name="theme-color" content="#0a0907">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:type" content="<?= e($seo['og_type']) ?>">
 <meta property="og:site_name" content="<?= e($site) ?>">

@@ -166,7 +166,7 @@ const cv = $('#net');
 if (cv && !reduce) {
   const cx = cv.getContext('2d'); let W, H, pts = [], mouse = { x: -999, y: -999 }, visible = true;
   const size = () => { const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
-    const n = Math.min(80, Math.floor(W * H / 18000)); pts = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35, c: Math.random() < .6 ? '6,182,212' : '249,115,22' })); };
+    const n = Math.min(80, Math.floor(W * H / 18000)); pts = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35, c: Math.random() < .6 ? '212,175,55' : '200,150,30' })); };
   size(); addEventListener('resize', size);
   cv.parentElement.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
   cv.parentElement.addEventListener('pointerleave', () => mouse.x = mouse.y = -999);

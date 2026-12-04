@@ -10,7 +10,7 @@ if ($hl && ($pos = mb_stripos($title, $hl)) !== false) {
 $titleHtml = preg_replace('~,\s~', ',<br>', $titleHtml, 1);
 $services = contents('service', 0, 0, ['featured' => true]) ?: contents('service', 0, 6);
 $solutions = contents('solution', 0, 3);
-$projects = contents('project', null, 4, ['featured' => true]) ?: contents('project', null, 4);
+$projects = contents('project', null, 6, ['featured' => true]) ?: contents('project', null, 6);
 $posts = contents('post', null, 3);
 $faqs = contents('faq', null, 5);
 $faqPairs = array_map(fn($f) => [$f['title'], $f['body']], $faqs);
