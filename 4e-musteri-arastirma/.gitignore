@@ -1,0 +1,15 @@
+# MÜŞTERİ VERİSİ VE GİZLİLER – asla commit'lenmez
+data/
+exports/
+raw/
+*.db
+*.db-*
+*.sqlite*
+*.xlsx
+*.xls
+*.csv
+.env
+.env.*
+.deep_research*
+*.key
+secrets/

@@ -1,135 +1,276 @@
 #!/usr/bin/env python3
-"""4E Yazılım potansiyel müşteri veri tabanı (SQLite + Excel dışa aktarım).
+"""4E Yazılım – Samsun potansiyel müşteri veri tabanı (v2: SQLite + puanlama + takip + 12 sayfalı Excel).
 
-Komutlar:
-  init                      veri tabanını oluştur
-  add FILE.json             JSON listesindeki kayıtları ekle (mükerrer olanı BİRLEŞTİR, silme/ezme yok)
-  export [--out F.xlsx] [--only-no-web] [--top N]
-  stats                     rapor özeti (sektör/ilçe dağılımı, sayılar)
-  list --top N              en yüksek potansiyelli firmalar
-  recheck-list              1 yıldan eski / doğrulanmamış kayıtlar
+  init | add FILE.json | export [--out F] | stats | list --top N | recheck-list
+  coverage-init | coverage | coverage-set İLÇE SEKTÖR DURUM [--note ..] | batch-log ... | batches | rescore
+Girdi JSON alanları: FIELDS + EXTRA (aşağıda). Hiçbir kayıt silinmez; değişiklikler `history` tablosunda.
 """
-import argparse, json, re, sqlite3, sys, unicodedata
+import argparse, json, re, sqlite3, unicodedata, difflib
 from datetime import date
 from pathlib import Path
-from collections import Counter
+from collections import Counter, defaultdict
+from urllib.parse import urlparse
 
 BASE = Path(__file__).parent
-DB = BASE / "data" / "leads.db"
-COLS = [  # (alan, Excel başlığı)
- ("firma_adi","Firma adı"),("firma_turu","Firma türü"),("sektor","Sektör"),("il","İl"),("ilce","İlçe"),
- ("adres","Açık adres"),("telefon","Telefon numarası"),("eposta","E-posta"),("web","Web sitesi"),
- ("web_durumu","Web sitesi durumu"),("mobil_durumu","Mobil uygulama durumu"),("instagram","Instagram adresi"),
- ("facebook","Facebook adresi"),("yazilim_ihtiyaci","Yazılım ihtiyacı"),("hizmet_onerisi","4E Yazılım için potansiyel hizmet"),
- ("potansiyel","Müşteri potansiyeli"),("kaynak","Araştırma kaynağı"),("son_kontrol","Son kontrol tarihi"),
- ("dogrulama","Doğrulama durumu"),("notlar","Araştırma notları")]
-FIELDS = [c for c,_ in COLS]
-STATUS = {"Doğrulandı","Bulunamadı","Belirsiz","Kontrol edilmeli"}   # web/mobil/doğrulama için izinli değerler
-FIRMA_TURLERI = {"gerçek kişi işletmesi","tüzel kişi","kuruluş"}
-POT = {"yüksek":0,"orta":1,"düşük":2}
+DB = BASE/"data"/"leads.db"
+ILCELER = ["İlkadım","Atakum","Canik","Tekkeköy","Çarşamba","Bafra","Terme","Vezirköprü","Havza","Alaçam","Yakakent","19 Mayıs","Salıpazarı","Ayvacık","Asarcık","Ladik","Kavak"]
+SEKTORLER = ["İnşaat ve yapı","Emlak ve gayrimenkul","Restoran, kafe ve lokanta","Otel, pansiyon ve konaklama","Güzellik salonu ve kuaför","Berber","Özel eğitim ve kurs","Özel sağlık kuruluşu ve klinik","Veteriner kliniği","Mobilya ve dekorasyon","Oto servis ve galeri","Nakliye ve lojistik","Üretim ve imalat","Tarım, hayvancılık ve ormancılık","Gıda üreticisi ve yöresel ürün","Muhasebe ve danışmanlık","Toptan ve perakende satış","Organizasyon ve etkinlik","Spor salonu ve spor merkezi","Turizm ve seyahat"]
+TAKIP = ["Araştırma başlamadı","Araştırılıyor","Tamamlandı","Eksik veri var","Tekrar kontrol edilmeli"]
+STATUS = {"Doğrulandı","Bulunamadı","Belirsiz","Kontrol edilmeli"}
+TAGS = {"web","eticaret","mobil","pwa","randevu","siparis","crm","stok_personel","ozel_yazilim","panel","yapay_zeka","otomasyon"}
+WEB_YETERSIZ = {"eski","yetersiz","çalışmıyor","mobil uyumsuz"}
+COLS = [("firma_adi","Firma adı"),("firma_turu","Firma türü"),("sektor","Sektör"),("alt_sektor","Alt sektör"),("il","İl"),("ilce","İlçe"),
+ ("adres","Açık adres"),("telefon","Telefon numarası"),("telefon_turu","Telefon türü"),("eposta","E-posta"),("web","Web sitesi"),
+ ("web_durumu","Web sitesi durumu"),("web_yeterlilik","Web yeterliliği"),("google_profil","Google işletme profili"),
+ ("mobil_durumu","Mobil uygulama durumu"),("mobil_kontrol_tarihi","Play/App Store kontrol tarihi"),("mobil_kontrol_notu","Play/App Store kontrol notu"),
+ ("instagram","Instagram"),("facebook","Facebook"),("diger_sosyal","Diğer sosyal"),("online_imkan","Online satış/rezervasyon"),
+ ("dijital_eksikler","Dijital eksikler"),("yazilim_ihtiyaci","Yazılım ihtiyacı"),("ihtiyac_etiketleri","İhtiyaç etiketleri"),
+ ("hizmet_onerisi","4E hizmet önerisi"),("buyukluk","Ölçek"),("puan","Puan /100"),("potansiyel","Potansiyel"),("puan_gerekce","Puan gerekçesi"),
+ ("kaynak","Araştırma kaynağı"),("kaynak_linkleri","Kaynak bağlantıları"),("son_kontrol","Son kontrol"),("dogrulama","Doğrulama durumu"),("notlar","Notlar")]
+FIELDS=[c for c,_ in COLS]
+STATUS_FIELDS={"web_durumu","mobil_durumu","dogrulama","son_kontrol","mobil_kontrol_tarihi","puan","potansiyel","puan_gerekce","web_yeterlilik","online_imkan"}
 
 def norm(s):
-    s = (s or "").lower().replace("ı","i").replace("İ","i")
-    s = unicodedata.normalize("NFKD", s); s = "".join(c for c in s if not unicodedata.combining(c))
-    s = re.sub(r"\b(ltd|sti|şti|a\.?s|san|tic|ve|ins|inş|insaat|ticaret|sanayi|limited|sirketi|anonim)\b\.?"," ",s)
+    s=(s or "").lower().replace("ı","i").replace("İ","i")
+    s=unicodedata.normalize("NFKD",s); s="".join(c for c in s if not unicodedata.combining(c))
+    s=re.sub(r"\b(ltd|sti|a\.?s|san|tic|ve|ins|insaat|ticaret|sanayi|limited|sirketi|anonim|isletmesi)\b\.?"," ",s)
     return re.sub(r"[^a-z0-9]+"," ",s).strip()
-
 def phone_norm(p):
-    d = re.sub(r"\D","",p or "")
-    return d[-10:] if len(d) >= 10 else d
+    d=re.sub(r"\D",""," "+(p or "")).strip(); d=re.sub(r"\D","",p or ""); return d[-10:] if len(d)>=10 else ""
+def domain(u):
+    u=(u or "").strip().lower()
+    if not u: return ""
+    h=urlparse(u if "//" in u else "//"+u).netloc
+    return h.removeprefix("www.")
+def urls(s): return re.findall(r"https?://\S+",s or "")
+def tags(r): return {t.strip() for t in re.split(r"[,;\s]+",r.get("ihtiyac_etiketleri") or "") if t.strip()}
 
 def conn():
     DB.parent.mkdir(exist_ok=True)
-    c = sqlite3.connect(DB); c.row_factory = sqlite3.Row
-    c.execute("""CREATE TABLE IF NOT EXISTS leads(
-      id INTEGER PRIMARY KEY AUTOINCREMENT, dedupe_key TEXT, phone_key TEXT,
-      """ + ",".join(f"{f} TEXT" for f in FIELDS) + """, olusturma TEXT, guncelleme TEXT)""")
-    c.execute("CREATE INDEX IF NOT EXISTS i_key ON leads(dedupe_key)")
-    c.execute("CREATE INDEX IF NOT EXISTS i_ph ON leads(phone_key)")
+    c=sqlite3.connect(DB); c.row_factory=sqlite3.Row
+    c.execute("CREATE TABLE IF NOT EXISTS leads(id INTEGER PRIMARY KEY AUTOINCREMENT, dedupe_key TEXT, phone_key TEXT, web_key TEXT, addr_key TEXT, olusturma TEXT, guncelleme TEXT)")
+    have={r[1] for r in c.execute("PRAGMA table_info(leads)")}
+    for f in ["web_key","addr_key"]+FIELDS:
+        if f not in have: c.execute(f"ALTER TABLE leads ADD COLUMN {f} TEXT")
+    for k in ("dedupe_key","phone_key","web_key","addr_key"): c.execute(f"CREATE INDEX IF NOT EXISTS i_{k} ON leads({k})")
+    c.execute("CREATE TABLE IF NOT EXISTS history(id INTEGER PRIMARY KEY AUTOINCREMENT, lead_id INT, tarih TEXT, alan TEXT, eski TEXT, yeni TEXT, kaynak TEXT, tur TEXT)")
+    c.execute("CREATE TABLE IF NOT EXISTS coverage(ilce TEXT, sektor TEXT, durum TEXT, not_ TEXT, guncelleme TEXT, PRIMARY KEY(ilce,sektor))")
+    c.execute("CREATE TABLE IF NOT EXISTS batches(id INTEGER PRIMARY KEY AUTOINCREMENT, tarih TEXT, ilce TEXT, sektor TEXT, saglayici TEXT, kredi REAL, usd REAL, sure_dk REAL, bulunan INT, not_ TEXT)")
     return c
 
+# ---------- puanlama (100): web25 mobil20 online20 ölçek15 iletişim10 uyum10 ----------
+def score(r):
+    t=tags(r); b={}; why=[]
+    wd,wy=r.get("web_durumu"),r.get("web_yeterlilik")
+    if wd=="Bulunamadı" and r.get("dogrulama")=="Doğrulandı": b["web"]=25
+    elif wd=="Bulunamadı": b["web"]=15; why.append("web yokluğu henüz çok kaynaklı doğrulanmadı")
+    elif wy in WEB_YETERSIZ: b["web"]=15
+    else: b["web"]=0
+    if t&{"mobil","pwa"}: b["mobil"]=20 if r.get("mobil_durumu")=="Bulunamadı" else (10 if r.get("mobil_durumu") in("Belirsiz","Kontrol edilmeli","") else 0)
+    else: b["mobil"]=0
+    if t&{"eticaret","randevu","siparis"}: b["online"]={"yok":20,"kısmi":10}.get(r.get("online_imkan"),8 if not r.get("online_imkan") else 0)
+    else: b["online"]=0
+    b["olcek"]={"mikro":5,"küçük":9,"orta":13,"büyük":15}.get(r.get("buyukluk"),0)
+    ph=bool(phone_norm(r.get("telefon"))) and r.get("telefon_turu")=="işletme"
+    b["iletisim"]=(8 if ph and r.get("dogrulama")=="Doğrulandı" else 4 if ph else 0)+(2 if r.get("eposta") else 0)
+    b["uyum"]=0 if not t else 4 if len(t)==1 else 7 if len(t)==2 else 10
+    total=sum(b.values())
+    missing=[k for k,v in (("ölçek",b["olcek"]),("ihtiyaç etiketi",len(t))) if not v]
+    if missing: why.append("eksik veri nedeniyle puan yükseltilmedi: "+", ".join(missing))
+    pot="yüksek" if total>=80 else "orta" if total>=50 else "düşük"
+    return total,pot,json.dumps({"bilesenler":b,"uyari":why},ensure_ascii=False)
+
 def validate(r):
-    errs=[]
-    if not r.get("firma_adi"): errs.append("firma_adi yok")
+    e=[]
+    if not r.get("firma_adi"): e.append("firma_adi yok")
+    if r.get("il","Samsun")!="Samsun": e.append("il Samsun olmalı")
+    if r.get("ilce") not in ILCELER: e.append(f"ilce 17 ilçeden biri olmalı: {r.get('ilce')}")
+    if r.get("sektor") not in SEKTORLER: e.append(f"sektor 20 sektörden biri olmalı: {r.get('sektor')}")
     for k in ("web_durumu","mobil_durumu","dogrulama"):
-        if r.get(k) and r[k] not in STATUS: errs.append(f"{k} geçersiz: {r[k]}")
-    if r.get("potansiyel") and r["potansiyel"].lower() not in POT: errs.append("potansiyel yüksek/orta/düşük olmalı")
-    if r.get("web_durumu")=="Bulunamadı" and not r.get("kaynak"): errs.append("'Bulunamadı' iddiası için kaynak/kontrol notu şart")
-    return errs
+        if r.get(k) and r[k] not in STATUS: e.append(f"{k} geçersiz: {r[k]}")
+    bad=tags(r)-TAGS
+    if bad: e.append(f"bilinmeyen ihtiyaç etiketi: {bad}")
+    return e
+
+def finalize(r):
+    """Birleştirilmiş kayıt üzerinde: KVKK + kanıt kuralları + puan."""
+    note=[]
+    if r.get("telefon_turu")=="kişisel" and r.get("telefon"):
+        note.append("kişisel numara KVKK gereği kaydedilmedi"); r["telefon"]=""
+    if r.get("telefon") and not r.get("telefon_turu"): r["telefon_turu"]="belirsiz"
+    if r.get("web_durumu")=="Bulunamadı" and len(set(urls(r.get("kaynak_linkleri"))))<2:
+        r["web_durumu"]="Kontrol edilmeli"; note.append("'web yok' için ≥2 farklı kaynak bağlantısı gerekir; Kontrol edilmeli'ye düşürüldü")
+    if r.get("mobil_durumu")=="Bulunamadı" and not (r.get("mobil_kontrol_tarihi") and r.get("mobil_kontrol_notu")):
+        r["mobil_durumu"]="Kontrol edilmeli"; note.append("Play/App Store kontrol tarihi+notu yok; mobil durumu Kontrol edilmeli'ye düşürüldü")
+    if note: r["notlar"]=(r.get("notlar","")+" | " if r.get("notlar") else "")+"; ".join(note)
+    r["puan"],r["potansiyel"],r["puan_gerekce"]=score(r); r["puan"]=str(r["puan"])
+    return r
+
+def find_dup(c,r,keys):
+    key,pk,wk,ak=keys
+    for col,v in (("dedupe_key",key),("phone_key",pk),("web_key",wk)):
+        if v:
+            row=c.execute(f"SELECT * FROM leads WHERE {col}=?",(v,)).fetchone()
+            if row: return row
+    for row in c.execute("SELECT * FROM leads WHERE ilce=?",(r["ilce"],)):   # adres + benzer ad / çok benzer ad
+        sim=difflib.SequenceMatcher(None,norm(row["firma_adi"]),norm(r["firma_adi"])).ratio()
+        if sim>=0.92 or (ak and row["addr_key"]==ak and sim>=0.6): return row
+    return None
 
 def add(path):
-    c = conn(); today = date.today().isoformat(); new=upd=0; bad=[]
+    c=conn(); today=date.today().isoformat(); new=upd=0; bad=[]
     for r in json.loads(Path(path).read_text(encoding="utf-8")):
-        r = {k:(str(v).strip() if v is not None else "") for k,v in r.items()}
-        e = validate(r)
+        r={k:(str(v).strip() if v is not None else "") for k,v in r.items()}
+        r.setdefault("il","Samsun") ; r["il"]=r["il"] or "Samsun"
+        e=validate(r)
         if e: bad.append((r.get("firma_adi"),e)); continue
-        r.setdefault("son_kontrol", today) if not r.get("son_kontrol") else None
-        key = f"{norm(r['firma_adi'])}|{norm(r.get('ilce'))}|{norm(r.get('il'))}"; pk = phone_norm(r.get("telefon"))
-        row = c.execute("SELECT * FROM leads WHERE dedupe_key=?",(key,)).fetchone()
-        if not row and pk: row = c.execute("SELECT * FROM leads WHERE phone_key=?",(pk,)).fetchone()
-        if row:  # birleştir: yalnızca boş alanları doldur; farklı notları ekle; kontrol tarihini güncelle
-            sets={}
+        r["son_kontrol"]=r.get("son_kontrol") or today
+        keys=(f"{norm(r['firma_adi'])}|{norm(r['ilce'])}",phone_norm(r.get("telefon")),domain(r.get("web")),norm(r.get("adres"))[:60])
+        row=find_dup(c,r,keys); src=r.get("kaynak_linkleri") or r.get("kaynak","")
+        if row:
+            m=dict(row)
             for f in FIELDS:
-                old,newv = row[f] or "", r.get(f,"")
-                if f in ("notlar","kaynak") and newv and newv not in old: sets[f]=(old+" | " if old else "")+newv
-                elif f in ("son_kontrol","web_durumu","mobil_durumu","dogrulama") and newv: sets[f]=newv
-                elif not old and newv: sets[f]=newv
+                nv=r.get(f,""); old=m.get(f) or ""
+                if not nv or f in("puan","potansiyel","puan_gerekce"): continue
+                if f in("kaynak_linkleri","kaynak","notlar"):
+                    sep=" " if f=="kaynak_linkleri" else " | "
+                    parts=nv.split() if f=="kaynak_linkleri" else [nv]
+                    m[f]=(old+sep if old else "")+sep.join(u for u in parts if u not in old) if any(u not in old for u in parts) else old
+                elif f in STATUS_FIELDS or not old: m[f]=nv
+                elif nv!=old:
+                    c.execute("INSERT INTO history(lead_id,tarih,alan,eski,yeni,kaynak,tur) VALUES(?,?,?,?,?,?,?)",(row["id"],today,f,old,nv,src,"çakışma (eski değer korundu)"))
+            m=finalize(m); sets={}
+            for f in FIELDS:
+                if (m.get(f) or "")!=(row[f] or ""):
+                    sets[f]=m[f]
+                    if row[f] and f not in("kaynak","kaynak_linkleri","notlar"):
+                        c.execute("INSERT INTO history(lead_id,tarih,alan,eski,yeni,kaynak,tur) VALUES(?,?,?,?,?,?,?)",(row["id"],today,f,row[f],m[f],src,"güncelleme"))
             if sets:
                 sets["guncelleme"]=today
                 c.execute("UPDATE leads SET "+",".join(f"{k}=?" for k in sets)+" WHERE id=?",(*sets.values(),row["id"]))
             upd+=1
         else:
-            vals = {f:r.get(f,"") for f in FIELDS}
-            c.execute("INSERT INTO leads(dedupe_key,phone_key,"+",".join(FIELDS)+",olusturma,guncelleme) VALUES(?,?,"+",".join("?"*len(FIELDS))+",?,?)",
-                      (key,pk,*vals.values(),today,today)); new+=1
+            r=finalize(r)
+            c.execute("INSERT INTO leads(dedupe_key,phone_key,web_key,addr_key,olusturma,guncelleme,"+",".join(FIELDS)+") VALUES(?,?,?,?,?,?,"+",".join("?"*len(FIELDS))+")",(*keys,today,today,*[r.get(f,"") for f in FIELDS])); new+=1
     c.commit(); print(f"Yeni: {new} | Birleştirilen (mükerrer): {upd} | Reddedilen: {len(bad)}")
     for n,e in bad: print("  RED:",n,e)
 
-def rows(only_no_web=False, top=None):
-    rs = [dict(r) for r in conn().execute("SELECT * FROM leads")]
-    if only_no_web: rs=[r for r in rs if r["web_durumu"]=="Bulunamadı"]
-    rs.sort(key=lambda r:(POT.get((r["potansiyel"] or "").lower(),3), r["firma_adi"] or ""))
-    return rs[:top] if top else rs
+def rescore():
+    c=conn()
+    for row in c.execute("SELECT * FROM leads").fetchall():
+        p,pot,w=score(dict(row)); c.execute("UPDATE leads SET puan=?,potansiyel=?,puan_gerekce=? WHERE id=?",(str(p),pot,w,row["id"]))
+    c.commit(); print("Puanlar yeniden hesaplandı")
 
-def export(out=None, only_no_web=False, top=None):
-    from openpyxl import Workbook
-    from openpyxl.styles import Font, PatternFill, Alignment
-    from openpyxl.utils import get_column_letter
-    out = Path(out) if out else BASE/"exports"/f"4E_musteri_havuzu_{date.today().isoformat()}.xlsx"
-    wb = Workbook(); ws = wb.active; ws.title="Firmalar"
-    ws.append([h for _,h in COLS])
-    for r in rows(only_no_web, top): ws.append([r[f] for f in FIELDS])
-    for i,(f,h) in enumerate(COLS,1):
-        cell=ws.cell(1,i); cell.font=Font(bold=True,color="FFFFFF"); cell.fill=PatternFill("solid",fgColor="1F4E78")
-        cell.alignment=Alignment(wrap_text=True,vertical="center")
-        ws.column_dimensions[get_column_letter(i)].width = 45 if f in("notlar","yazilim_ihtiyaci","hizmet_onerisi","kaynak","adres") else 22
-    ws.freeze_panes="B2"; ws.auto_filter.ref=ws.dimensions   # filtre + sıralama
-    wb.save(out); print("Excel:",out)
+def rows(pred=None):
+    rs=[dict(r) for r in conn().execute("SELECT * FROM leads")]
+    if pred: rs=[r for r in rs if pred(r)]
+    return sorted(rs,key=lambda r:-int(r["puan"] or 0))
 
+# ---------- takip ----------
+def coverage_init():
+    c=conn(); n=0
+    for i in ILCELER:
+        for s in SEKTORLER: n+=c.execute("INSERT OR IGNORE INTO coverage VALUES(?,?,?,?,?)",(i,s,"Araştırma başlamadı","",date.today().isoformat())).rowcount
+    c.commit(); print(f"Takip tablosu: {len(ILCELER)} ilçe x {len(SEKTORLER)} sektör; yeni satır: {n}")
+def cov_matrix():
+    c=conn(); cnt=Counter((r["ilce"],r["sektor"]) for r in c.execute("SELECT ilce,sektor FROM leads"))
+    return {(r["ilce"],r["sektor"]):(r["durum"],cnt[(r["ilce"],r["sektor"])],r["not_"]) for r in c.execute("SELECT * FROM coverage")}
+def coverage_set(i,s,d,note):
+    if i not in ILCELER or s not in SEKTORLER or d not in TAKIP: raise SystemExit("Geçersiz ilçe/sektör/durum")
+    c=conn(); n=c.execute("SELECT COUNT(*) FROM leads WHERE ilce=? AND sektor=?",(i,s)).fetchone()[0]
+    if d=="Tamamlandı" and n<20 and not note: raise SystemExit(f"{i}/{s}: {n} işletme kayıtlı (<20). Tamamlandı için --note ile 'yeterli işletme bulunamadı' açıklaması gerekir.")
+    c.execute("INSERT OR REPLACE INTO coverage VALUES(?,?,?,?,?)",(i,s,d,note or "",date.today().isoformat())); c.commit(); print("OK",i,s,d,f"(kayıtlı: {n})")
+def coverage_report():
+    m=cov_matrix()
+    if not m: return print("Takip boş: coverage-init çalıştırın")
+    print("İLÇE BAZLI TAMAMLANMA")
+    for i in ILCELER:
+        done=sum(1 for s in SEKTORLER if m.get((i,s),("",))[0]=="Tamamlandı"); print(f"  {i}: {len(SEKTORLER)} sektörün {done}'i tamamlandı")
+    print("SEKTÖR BAZLI TAMAMLANMA")
+    for s in SEKTORLER: print(f"  {s}: {len(ILCELER)} ilçenin {sum(1 for i in ILCELER if m.get((i,s),('',))[0]=='Tamamlandı')}'i tamamlandı")
+    tot=sum(1 for v in m.values() if v[0]=="Tamamlandı"); print(f"GENEL: {tot}/{len(ILCELER)*len(SEKTORLER)} (%{100*tot/(len(ILCELER)*len(SEKTORLER)):.1f})")
+    print("Durum dağılımı:",dict(Counter(v[0] for v in m.values())))
+def batch_log(a):
+    c=conn(); n=c.execute("SELECT COUNT(*) FROM leads WHERE ilce=? AND sektor=?",(a.ilce,a.sektor)).fetchone()[0]
+    c.execute("INSERT INTO batches(tarih,ilce,sektor,saglayici,kredi,usd,sure_dk,bulunan,not_) VALUES(?,?,?,?,?,?,?,?,?)",(date.today().isoformat(),a.ilce,a.sektor,a.saglayici,a.kredi,a.usd,a.sure,n,a.note or "")); c.commit(); print("Parti kaydedildi")
+def batches():
+    for r in conn().execute("SELECT * FROM batches"): print(dict(r))
+    print("Toplam USD:",conn().execute("SELECT COALESCE(SUM(usd),0) FROM batches").fetchone()[0])
+
+# ---------- istatistik / excel ----------
+def is_(r,k): return r[k]=="Bulunamadı"
 def stats():
-    rs = rows(); n=len(rs)
-    nw=[r for r in rs if r["web_durumu"]=="Bulunamadı"]; nm=[r for r in rs if r["mobil_durumu"]=="Bulunamadı"]
-    both=[r for r in nw if r["mobil_durumu"]=="Bulunamadı"]
-    ph=[r for r in rs if r["telefon"] and r["dogrulama"]=="Doğrulandı"]; bel=[r for r in rs if r["dogrulama"] in("Belirsiz","Kontrol edilmeli")]
-    print(f"Toplam kayıt: {n}\nWeb sitesi yok (doğrulanmış): {len(nw)}\nMobil uygulama yok (doğrulanmış): {len(nm)}\nHer ikisi de yok: {len(both)}\nTelefonu doğrulanan: {len(ph)}\nBelirsiz/kontrol edilmeli: {len(bel)}")
-    for t,k in (("Sektör","sektor"),("İlçe","ilce"),("Potansiyel","potansiyel")):
-        print(f"\n{t} dağılımı:"); [print(f"  {a or '-'}: {b}") for a,b in Counter(r[k] for r in rs).most_common()]
-
+    rs=rows(); n=len(rs); nw=[r for r in rs if is_(r,"web_durumu")]; nm=[r for r in rs if is_(r,"mobil_durumu")]
+    print(f"Toplam: {n}\nWeb yok: {len(nw)}\nMobil yok: {len(nm)}\nİkisi de yok: {sum(1 for r in nw if is_(r,'mobil_durumu'))}\nTelefonu doğrulanan: {sum(1 for r in rs if r['telefon'] and r['dogrulama']=='Doğrulandı' and r['telefon_turu']=='işletme')}\nBelirsiz/kontrol: {sum(1 for r in rs if r['dogrulama'] in('Belirsiz','Kontrol edilmeli'))}")
+    for t,k in(("Sektör","sektor"),("İlçe","ilce"),("Potansiyel","potansiyel")):
+        print(f"{t}:",dict(Counter(r[k] or '-' for r in rs)))
+    coverage_report()
 def recheck():
-    old = date.today().replace(year=date.today().year-1).isoformat()
+    old=date.today().replace(year=date.today().year-1).isoformat()
     for r in rows():
         if r["dogrulama"] in("Belirsiz","Kontrol edilmeli") or (r["son_kontrol"] or "")<old: print(r["id"],r["firma_adi"],r["ilce"],r["dogrulama"],r["son_kontrol"])
 
+def export(out=None):
+    from openpyxl import Workbook
+    from openpyxl.styles import Font,PatternFill,Alignment
+    from openpyxl.utils import get_column_letter as L
+    out=Path(out) if out else BASE/"exports"/f"4E_Samsun_Musteri_Havuzu_{date.today().isoformat()}.xlsx"; out.parent.mkdir(exist_ok=True)
+    wb=Workbook(); wb.remove(wb.active); hdr=PatternFill("solid",fgColor="1F4E78"); H=[h for _,h in COLS]+["Kaynak 1","Kaynak 2","Kaynak 3"]
+    URLC={"web","instagram","facebook"}
+    def sheet(name,data):
+        ws=wb.create_sheet(name[:31]); ws.append(H)
+        for r in data:
+            ws.append([r[f] for f in FIELDS]+(urls(r["kaynak_linkleri"])+["","",""])[:3])
+        for j,(f,h) in enumerate(COLS+[("k1","Kaynak 1"),("k2","Kaynak 2"),("k3","Kaynak 3")],1):
+            c=ws.cell(1,j); c.font=Font(bold=True,color="FFFFFF"); c.fill=hdr; c.alignment=Alignment(wrap_text=True,vertical="center")
+            ws.column_dimensions[L(j)].width=48 if f in("notlar","puan_gerekce","yazilim_ihtiyaci","hizmet_onerisi","dijital_eksikler","adres","kaynak_linkleri") else 24
+            for i in range(2,ws.max_row+1):
+                cell=ws.cell(i,j); v=cell.value
+                if f=="telefon": cell.number_format="@"; cell.value=str(v) if v else ""
+                elif f=="puan" and v: cell.value=int(v)
+                elif (f in URLC or f in("k1","k2","k3")) and v and str(v).startswith("http") or (f in URLC and v):
+                    u=str(v); cell.hyperlink=u if u.startswith("http") else "https://"+u; cell.style="Hyperlink"
+        ws.freeze_panes="B2"; ws.auto_filter.ref=ws.dimensions
+    def table(name,hdrs,data):
+        ws=wb.create_sheet(name[:31]); ws.append(hdrs)
+        for d in data: ws.append(d)
+        for j in range(1,len(hdrs)+1):
+            c=ws.cell(1,j); c.font=Font(bold=True,color="FFFFFF"); c.fill=hdr; ws.column_dimensions[L(j)].width=26
+        ws.freeze_panes="B2"; ws.auto_filter.ref=ws.dimensions
+    A=rows()
+    sheet("Tüm Samsun İşletmeleri",A)
+    sheet("Web Sitesi Olmayanlar",[r for r in A if is_(r,"web_durumu")])
+    sheet("Mobil Uygulaması Olmayanlar",[r for r in A if is_(r,"mobil_durumu")])
+    sheet("Web Eski veya Yetersiz",[r for r in A if r["web_yeterlilik"] in WEB_YETERSIZ])
+    sheet("E-Ticaret Potansiyeli",[r for r in A if "eticaret" in tags(r)])
+    sheet("Mobil Uygulama Potansiyeli",[r for r in A if tags(r)&{"mobil","pwa"}])
+    sheet("Otomasyon ve Yapay Zeka",[r for r in A if tags(r)&{"yapay_zeka","otomasyon","ozel_yazilim","crm","stok_personel"}])
+    sheet("En Yüksek 100",A[:100])
+    def st(key,names):
+        out=[]
+        for n in names:
+            g=[r for r in A if r[key]==n]; nw=[r for r in g if is_(r,"web_durumu")]
+            out.append([n,len(g),len(nw),sum(1 for r in g if is_(r,"mobil_durumu")),sum(1 for r in nw if is_(r,"mobil_durumu")),
+              sum(1 for r in g if r["telefon"] and r["dogrulama"]=="Doğrulandı"),sum(1 for r in g if r["potansiyel"]=="yüksek"),round(sum(int(r["puan"] or 0) for r in g)/len(g),1) if g else 0])
+        return out
+    sh=["Ad","Toplam","Web yok","Mobil yok","İkisi de yok","Telefon doğrulanan","Yüksek potansiyel","Ort. puan"]
+    m=cov_matrix(); done=lambda f:sum(1 for k,v in m.items() if f(k) and v[0]=="Tamamlandı")
+    rowsI=[x+[f"{done(lambda k,n=x[0]:k[0]==n)}/{len(SEKTORLER)}"] for x in st("ilce",ILCELER)]
+    rowsS=[x+[f"{done(lambda k,n=x[0]:k[1]==n)}/{len(ILCELER)}"] for x in st("sektor",SEKTORLER)]
+    table("İlçe Bazlı İstatistikler",sh+["Tamamlanan sektör"],rowsI); table("Sektör Bazlı İstatistikler",sh+["Tamamlanan ilçe"],rowsS)
+    sheet("Doğrulanması Gereken",[r for r in A if r["dogrulama"] in("Belirsiz","Kontrol edilmeli","") or r["web_durumu"]=="Kontrol edilmeli" or r["mobil_durumu"]=="Kontrol edilmeli" or not (r["telefon"] and r["dogrulama"]=="Doğrulandı")])
+    table("Araştırma Takibi",["İlçe"]+SEKTORLER,[[i]+[(m.get((i,s),("Araştırma başlamadı",0,""))[0]+f" ({m.get((i,s),('',0,''))[1]})") for s in SEKTORLER] for i in ILCELER])
+    wb.save(out); print("Excel:",out,"| sayfa:",len(wb.sheetnames))
+
 if __name__=="__main__":
     ap=argparse.ArgumentParser(); sp=ap.add_subparsers(dest="cmd",required=True)
-    sp.add_parser("init"); sp.add_parser("stats"); sp.add_parser("recheck-list")
-    a=sp.add_parser("add"); a.add_argument("file")
-    e=sp.add_parser("export"); e.add_argument("--out"); e.add_argument("--only-no-web",action="store_true"); e.add_argument("--top",type=int)
-    l=sp.add_parser("list"); l.add_argument("--top",type=int,default=50)
+    for n in("init","stats","recheck-list","coverage-init","coverage","rescore","batches"): sp.add_parser(n)
+    sp.add_parser("add").add_argument("file"); sp.add_parser("export").add_argument("--out")
+    sp.add_parser("list").add_argument("--top",type=int,default=50)
+    cs=sp.add_parser("coverage-set"); [cs.add_argument(x) for x in("ilce","sektor","durum")]; cs.add_argument("--note")
+    b=sp.add_parser("batch-log"); [b.add_argument("--"+x) for x in("ilce","sektor","saglayici","note")]; [b.add_argument("--"+x,type=float,default=0) for x in("kredi","usd","sure")]
     x=ap.parse_args()
-    if x.cmd=="init": conn(); print("Hazır:",DB)
-    elif x.cmd=="add": add(x.file)
-    elif x.cmd=="export": export(x.out,x.only_no_web,x.top)
-    elif x.cmd=="stats": stats()
-    elif x.cmd=="recheck-list": recheck()
-    elif x.cmd=="list": [print(f"{r['potansiyel']:7} {r['firma_adi']} – {r['ilce']} – {r['hizmet_onerisi']}") for r in rows(top=x.top)]
+    {"init":lambda:(conn(),print("Hazır:",DB)),"add":lambda:add(x.file),"export":lambda:export(x.out),"stats":stats,"recheck-list":recheck,
+     "coverage-init":coverage_init,"coverage":coverage_report,"rescore":rescore,"batches":batches,
+     "coverage-set":lambda:coverage_set(x.ilce,x.sektor,x.durum,x.note),"batch-log":lambda:batch_log(x),
+     "list":lambda:[print(f"{r['puan']:>3} {r['potansiyel']:7} {r['firma_adi']} – {r['ilce']} – {r['hizmet_onerisi']}") for r in rows()[:x.top]]}[x.cmd]()
