@@ -1,0 +1,7 @@
+# ~/.deep_research olarak kopyalayın (chmod 600). API ANAHTARINI buraya yazmak yerine ortam değişkeni kullanın.
+[research]
+provider = "tavily"      # seçenekler: tavily | gemini | openai
+model = "mini"           # tavily: mini|pro ; gemini: deep-research-preview-04-2026 ; openai: gpt-6-luna (ucuz)
+timeout = 1800
+poll_interval = 30
+# Anahtarlar: TAVILY_API_KEY / GEMINI_API_KEY / OPENAI_API_KEY ortam değişkenleri
