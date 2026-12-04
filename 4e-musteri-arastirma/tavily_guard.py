@@ -58,7 +58,8 @@ def preflight(model="mini", conn=None):
     if model not in WORST: die("Pilotta yalnızca mini kullanılabilir")
     u = read_usage(); w = WORST[model]
     if u["plan_limit"] is None: die("plan_limit okunamadı; ücretsiz plan doğrulanamadı")
-    if float(u["plan_limit"]) > ACCOUNT_CAP: die(f"plan_limit={u['plan_limit']} > {ACCOUNT_CAP}: ücretsiz plan değil, ücretli olabilir")
+    if str(u["plan"]).lower() != "researcher": die(f"Plan '{u['plan']}' ücretsiz 'Researcher' planı değil; ücretli olabilir")
+    if float(u["plan_limit"]) > 1500: die(f"plan_limit={u['plan_limit']} beklenenin üstünde; plan doğrulanmalı")   # harcama tavanı yine ACCOUNT_CAP=1000
     if (u["paygo_limit"] or 0) > 0 or (u["paygo_usage"] or 0) > 0: die("Pay-as-you-go açık görünüyor; panelden kapatın")
     if u["key_limit"] is not None:
         if float(u["key_limit"]) > PILOT_BUDGET: die(f"Anahtar limiti {u['key_limit']} > {PILOT_BUDGET}; panelde ≤{PILOT_BUDGET} yapın")
