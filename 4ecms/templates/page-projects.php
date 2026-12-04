@@ -14,4 +14,9 @@ partial('page-hero', ['seo' => $seo, 'title' => $page['data']['hero_title'] ?: $
     <?php if (trim(strip_tags($page['body']))): ?><div class="prose page-body rv"><?= $page['body'] ?></div><?php endif; ?>
   </div>
 </section>
+<?php
+$ld = ['@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => 'Projeler & Ürünler', 'itemListElement' => []];
+foreach (array_values($items) as $i => $p) $ld['itemListElement'][] = ['@type' => 'ListItem', 'position' => $i + 1, 'url' => abs_url($p['path']), 'name' => $p['title']];
+?>
+<script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
 <?php partial('cta-band', ['title' => 'Sıradaki proje <span class="grad-text">sizinki</span> olsun.']); ?>

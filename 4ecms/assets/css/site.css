@@ -758,3 +758,8 @@ form.cform{position:relative}
 }
 .works .work:focus-within{border-color:rgba(34,211,238,.55);box-shadow:0 0 0 3px rgba(34,211,238,.18)}
 @media (prefers-reduced-motion:reduce){.works .work:hover,.works .work:hover .work-visual img.cover{transform:none}}
+
+/* ===================== ARALIK 2026: GENEL İYİLEŞTİRMELER (erişilebilirlik + performans) ===================== */
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:8px}
+/* ekran dışındaki ana bölümler görünene kadar boyanmaz (ilk yükleme ve kaydırma maliyetini düşürür) */
+.tpl-page-home main > section:not(.hero),.tpl-page-home > section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 700px}
