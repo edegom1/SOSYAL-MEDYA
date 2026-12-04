@@ -41,7 +41,7 @@ HTML,
     'meta_title' => 'CRM Uygulaması — Müşteri İlişkileri Yönetimi',
     'meta_description' => '4E Yazılım\'ın işletmeler için geliştirdiği müşteri ilişkileri yönetimi (CRM) uygulaması. Kendi CRM ihtiyacınız için de yazılım geliştirebiliriz.',
     'focus_keyword' => 'crm uygulaması',
-    'data' => ['category' => 'saas', 'tag' => 'Müşteri İlişkileri Yönetimi', 'status' => 'dev', 'art' => 'a-crm', 'mono' => 'CRM', 'featured' => true,
+    'data' => ['category' => 'saas', 'tag' => 'Müşteri İlişkileri Yönetimi', 'status' => 'active', 'link' => 'https://crm.4eyazilim.com', 'art' => 'a-crm', 'mono' => 'CRM', 'featured' => true,
         'features' => [], 'tech' => ['Web', 'Yönetim paneli']],
     'body' => <<<'HTML'
 <h2>CRM uygulamamız</h2>

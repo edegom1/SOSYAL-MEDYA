@@ -20,6 +20,7 @@ function db(): PDO
     }
     data_migrate($pdo);
     data_migrate_v3($pdo);
+    data_migrate_v4($pdo);
     return $pdo;
 }
 
@@ -148,6 +149,23 @@ function data_migrate_v3(PDO $pdo): void
     $st = $pdo->prepare("UPDATE contents SET image = ?, image_alt = ?, updated_at = CURRENT_TIMESTAMP WHERE path = ? AND (image IS NULL OR image = '')");
     foreach ($covers as $path => [$img, $alt]) $st->execute([$img, $alt, $path]);
     $pdo->prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('data_version', '3')")->execute();
+    setting('__reset');
+    if (function_exists('cache_clear')) cache_clear();
+}
+
+/** v4 (Aralık 2026): CRM Uygulaması yayında -> durum "Aktif", canlı bağlantı crm.4eyazilim.com (panelden elle değiştirilmişse dokunmaz). */
+function data_migrate_v4(PDO $pdo): void
+{
+    $v = (int) ($pdo->query("SELECT value FROM settings WHERE key = 'data_version'")->fetchColumn() ?: 1);
+    if ($v < 3 || $v >= 4) return;
+    $crm = content_by_path('/projeler/crm-uygulamasi', false);
+    if ($crm) {
+        $d = $crm['data'];
+        if (($d['status'] ?? '') === 'dev') $d['status'] = 'active';
+        if (empty($d['link'])) $d['link'] = 'https://crm.4eyazilim.com';
+        $pdo->prepare('UPDATE contents SET data = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')->execute([json_encode($d, JSON_UNESCAPED_UNICODE), $crm['id']]);
+    }
+    $pdo->prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('data_version', '4')")->execute();
     setting('__reset');
     if (function_exists('cache_clear')) cache_clear();
 }
