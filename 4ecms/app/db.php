@@ -21,6 +21,7 @@ function db(): PDO
     data_migrate($pdo);
     data_migrate_v3($pdo);
     data_migrate_v4($pdo);
+    data_migrate_v5($pdo);
     return $pdo;
 }
 
@@ -166,6 +167,22 @@ function data_migrate_v4(PDO $pdo): void
         $pdo->prepare('UPDATE contents SET data = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')->execute([json_encode($d, JSON_UNESCAPED_UNICODE), $crm['id']]);
     }
     $pdo->prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('data_version', '4')")->execute();
+    setting('__reset');
+    if (function_exists('cache_clear')) cache_clear();
+}
+
+/** v5 (Aralık 2026): HumaFall tarayıcıda oynanabilir (/oyunlar/humafall/), dikey 9:16 ekran. Panelden elle ayarlanmışsa dokunmaz. */
+function data_migrate_v5(PDO $pdo): void
+{
+    $v = (int) ($pdo->query("SELECT value FROM settings WHERE key = 'data_version'")->fetchColumn() ?: 1);
+    if ($v < 4 || $v >= 5) return;
+    $huma = content_by_path('/projeler/humafall', false);
+    if ($huma && is_file(dirname(__DIR__) . '/oyunlar/humafall/index.html')) {
+        $d = $huma['data'];
+        if (empty($d['game']) && empty($d['game_url'])) { $d['game'] = '/oyunlar/humafall/index.html'; $d['game_ratio'] = '9/16'; }
+        $pdo->prepare('UPDATE contents SET data = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')->execute([json_encode($d, JSON_UNESCAPED_UNICODE), $huma['id']]);
+    }
+    $pdo->prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('data_version', '5')")->execute();
     setting('__reset');
     if (function_exists('cache_clear')) cache_clear();
 }
