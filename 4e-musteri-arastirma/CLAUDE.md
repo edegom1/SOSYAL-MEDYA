@@ -1,5 +1,12 @@
 # 4E Yazılım – Samsun (17 ilçe × 20 sektör) Müşteri Araştırma Sistemi
 
+## KREDİ GÜVENLİĞİ (ZORUNLU)
+- Araştırma YALNIZCA `python3 tavily_guard.py run ...` ile yapılır. MCP `deep_research` aracı kredi sınırı/muhasebe yapmaz (en kötü 110 kredi/istek, ledger yok) → pilot ve sonrasında KULLANILMAZ.
+- Guard: yalnızca `mini`; ücretsiz plan (limit≤1000, paygo kapalı) doğrulanmadan istek yok; kullanım+110+50>1000 ise dur; pilot toplamı 400 kredi; otomatik yeniden deneme yok; HTTP 432/433/429 = dur.
+- Gerçekleşen kredi = istek sonrası Tavily `/usage` farkı → `credit_ledger` (`leads.py credits`). Tahmin raporlanmaz.
+- Kullanıcı "pilotu başlat" demeden hiçbir istek atılmaz. Pay-as-you-go/kart ASLA.
+## Kalıcılık
+- Konteyner geçicidir. Her partiden sonra `leads.py backup` + `export` çalıştır ve dosyaları kullanıcıya SendUserFile ile ilet. `LEADS_HOME` ile veri klasörü kalıcı bir diske yönlendirilebilir. Müşteri verisi GitHub'a gitmez.
 ## Çalışma ilkeleri
 - Yalnızca kullanıcı komutuyla araştır. **Ücretli API çağrısından önce tahmini maliyeti bildir ve onay al.** İlk pilot onaysız başlamaz.
 - Parti: ilçe × sektör. Partide ≥20 işletme hedefle; yoksa bulunanların tamamını al, uydurma. Doğrulanmış bilgiyi tekrar araştırma (`recheck-list`, `son_kontrol`).

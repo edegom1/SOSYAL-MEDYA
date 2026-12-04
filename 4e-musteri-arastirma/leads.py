@@ -5,14 +5,15 @@
   coverage-init | coverage | coverage-set İLÇE SEKTÖR DURUM [--note ..] | batch-log ... | batches | rescore
 Girdi JSON alanları: FIELDS + EXTRA (aşağıda). Hiçbir kayıt silinmez; değişiklikler `history` tablosunda.
 """
-import argparse, json, re, sqlite3, unicodedata, difflib
+import argparse, json, os, re, shutil, sqlite3, unicodedata, difflib
 from datetime import date
 from pathlib import Path
 from collections import Counter, defaultdict
 from urllib.parse import urlparse
 
 BASE = Path(__file__).parent
-DB = BASE/"data"/"leads.db"
+HOME = Path(os.environ.get("LEADS_HOME") or BASE)   # veri konumu: kalıcı bir klasöre yönlendirilebilir
+DB = HOME/"data"/"leads.db"
 ILCELER = ["İlkadım","Atakum","Canik","Tekkeköy","Çarşamba","Bafra","Terme","Vezirköprü","Havza","Alaçam","Yakakent","19 Mayıs","Salıpazarı","Ayvacık","Asarcık","Ladik","Kavak"]
 SEKTORLER = ["İnşaat ve yapı","Emlak ve gayrimenkul","Restoran, kafe ve lokanta","Otel, pansiyon ve konaklama","Güzellik salonu ve kuaför","Berber","Özel eğitim ve kurs","Özel sağlık kuruluşu ve klinik","Veteriner kliniği","Mobilya ve dekorasyon","Oto servis ve galeri","Nakliye ve lojistik","Üretim ve imalat","Tarım, hayvancılık ve ormancılık","Gıda üreticisi ve yöresel ürün","Muhasebe ve danışmanlık","Toptan ve perakende satış","Organizasyon ve etkinlik","Spor salonu ve spor merkezi","Turizm ve seyahat"]
 TAKIP = ["Araştırma başlamadı","Araştırılıyor","Tamamlandı","Eksik veri var","Tekrar kontrol edilmeli"]
@@ -46,7 +47,7 @@ def urls(s): return re.findall(r"https?://\S+",s or "")
 def tags(r): return {t.strip() for t in re.split(r"[,;\s]+",r.get("ihtiyac_etiketleri") or "") if t.strip()}
 
 def conn():
-    DB.parent.mkdir(exist_ok=True)
+    DB.parent.mkdir(parents=True,exist_ok=True)
     c=sqlite3.connect(DB); c.row_factory=sqlite3.Row
     c.execute("CREATE TABLE IF NOT EXISTS leads(id INTEGER PRIMARY KEY AUTOINCREMENT, dedupe_key TEXT, phone_key TEXT, web_key TEXT, addr_key TEXT, olusturma TEXT, guncelleme TEXT)")
     have={r[1] for r in c.execute("PRAGMA table_info(leads)")}
@@ -56,6 +57,8 @@ def conn():
     c.execute("CREATE TABLE IF NOT EXISTS history(id INTEGER PRIMARY KEY AUTOINCREMENT, lead_id INT, tarih TEXT, alan TEXT, eski TEXT, yeni TEXT, kaynak TEXT, tur TEXT)")
     c.execute("CREATE TABLE IF NOT EXISTS coverage(ilce TEXT, sektor TEXT, durum TEXT, not_ TEXT, guncelleme TEXT, PRIMARY KEY(ilce,sektor))")
     c.execute("CREATE TABLE IF NOT EXISTS batches(id INTEGER PRIMARY KEY AUTOINCREMENT, tarih TEXT, ilce TEXT, sektor TEXT, saglayici TEXT, kredi REAL, usd REAL, sure_dk REAL, bulunan INT, not_ TEXT)")
+    c.execute("""CREATE TABLE IF NOT EXISTS credit_ledger(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, request_id TEXT, durum TEXT, model TEXT,
+      ilce TEXT, sektor TEXT, kullanim_oncesi REAL, kullanim_sonrasi REAL, harcanan REAL, sure_sn REAL, not_ TEXT)""")
     return c
 
 # ---------- puanlama (100): web25 mobil20 online20 ölçek15 iletişim10 uyum10 ----------
@@ -214,7 +217,7 @@ def export(out=None):
     from openpyxl import Workbook
     from openpyxl.styles import Font,PatternFill,Alignment
     from openpyxl.utils import get_column_letter as L
-    out=Path(out) if out else BASE/"exports"/f"4E_Samsun_Musteri_Havuzu_{date.today().isoformat()}.xlsx"; out.parent.mkdir(exist_ok=True)
+    out=Path(out) if out else HOME/"exports"/f"4E_Samsun_Musteri_Havuzu_{date.today().isoformat()}.xlsx"; out.parent.mkdir(parents=True,exist_ok=True)
     wb=Workbook(); wb.remove(wb.active); hdr=PatternFill("solid",fgColor="1F4E78"); H=[h for _,h in COLS]+["Kaynak 1","Kaynak 2","Kaynak 3"]
     URLC={"web","instagram","facebook"}
     def sheet(name,data):
@@ -262,15 +265,48 @@ def export(out=None):
     table("Araştırma Takibi",["İlçe"]+SEKTORLER,[[i]+[(m.get((i,s),("Araştırma başlamadı",0,""))[0]+f" ({m.get((i,s),('',0,''))[1]})") for s in SEKTORLER] for i in ILCELER])
     wb.save(out); print("Excel:",out,"| sayfa:",len(wb.sheetnames))
 
+
+# ---------- kalıcılık / yedek ----------
+def backup(out=None):
+    src=conn(); d=Path(out) if out else HOME/"exports"/f"yedek_leads_{date.today().isoformat()}.db"; d.parent.mkdir(exist_ok=True, parents=True)
+    dst=sqlite3.connect(d); src.backup(dst); dst.close(); print("Tutarlı SQLite yedeği:",d)
+def restore(f):
+    if DB.exists() and conn().execute("SELECT COUNT(*) FROM leads").fetchone()[0]>0:
+        bk=DB.with_name(f"leads.onceki_{date.today().isoformat()}.db"); shutil.copy2(DB,bk); print("Mevcut veri tabanı korundu:",bk)
+    DB.parent.mkdir(parents=True,exist_ok=True); shutil.copy2(f,DB); conn(); print("Geri yüklendi:",DB)
+def credits():
+    c=conn(); rs=c.execute("SELECT * FROM credit_ledger ORDER BY id").fetchall()
+    for r in rs: print(f"#{r['id']} {r['ts']} {r['durum']:9} {r['model']} harcanan={r['harcanan']} ({r['kullanim_oncesi']}->{r['kullanim_sonrasi']}) {r['ilce']}/{r['sektor']} {r['request_id']} {r['not_'] or ''}")
+    print("Toplam gerçekleşen kredi:",sum((r["harcanan"] or 0) for r in rs),"| istek sayısı:",len(rs))
+def report(ilce,sektor,out=None):
+    c=conn(); rs=[dict(r) for r in c.execute("SELECT * FROM leads WHERE ilce=? AND sektor=?",(ilce,sektor))]; rs.sort(key=lambda r:-int(r["puan"] or 0)); n=len(rs) or 1
+    led=c.execute("SELECT * FROM credit_ledger WHERE ilce=? AND sektor=?",(ilce,sektor)).fetchall(); tot=sum((r["harcanan"] or 0) for r in led)
+    pct=lambda k:f"%{100*k/n:.0f} ({k}/{len(rs)})"
+    webk=sum(1 for r in rs if r["web_durumu"] in("Doğrulandı","Bulunamadı")); mobk=sum(1 for r in rs if r["mobil_durumu"] in("Doğrulandı","Bulunamadı"))
+    L=[f"# Pilot raporu – {ilce} / {sektor}",f"Tarih: {date.today().isoformat()}","",
+       f"## Kredi tüketimi (gerçekleşen, Tavily /usage farkı)","| # | request_id | durum | harcanan | süre sn |","|---|---|---|---|---|"]
+    L+=[f"| {r['id']} | {r['request_id']} | {r['durum']} | {r['harcanan']} | {r['sure_sn']} |" for r in led]
+    L+=[f"**Toplam: {tot} kredi, {len(led)} istek** (ücretsiz limit 1000)","",
+        "## Doğrulama oranı",f"- Kayıtlı işletme: {len(rs)}",f"- Genel 'Doğrulandı': {pct(sum(1 for r in rs if r['dogrulama']=='Doğrulandı'))}",
+        f"- Telefon işletme kaynağıyla doğrulanan: {pct(sum(1 for r in rs if r['telefon'] and r['telefon_turu']=='işletme' and r['dogrulama']=='Doğrulandı'))}",
+        f"- Web durumu kesinleşen: {pct(webk)}",f"- Mobil durumu kesinleşen: {pct(mobk)}",
+        f"- Web yok (doğrulanmış): {sum(1 for r in rs if r['web_durumu']=='Bulunamadı')} | Mobil yok: {sum(1 for r in rs if r['mobil_durumu']=='Bulunamadı')}",
+        f"- Belirsiz/Kontrol edilmeli: {sum(1 for r in rs if r['dogrulama'] in('Belirsiz','Kontrol edilmeli',''))}","",
+        "## Satış potansiyeli","| Puan | Potansiyel | Firma | Web | Mobil | Telefon | Önerilen hizmet |","|---|---|---|---|---|---|---|"]
+    L+=[f"| {r['puan']} | {r['potansiyel']} | {r['firma_adi']} | {r['web_durumu']} | {r['mobil_durumu']} | {r['telefon'] or '-'} | {r['hizmet_onerisi']} |" for r in rs]
+    if len(rs)<20: L+=["",f"> Not: yalnızca {len(rs)} işletme kaydedildi; sayı tamamlamak için kayıt eklenmedi."]
+    out=Path(out) if out else HOME/"exports"/f"pilot_raporu_{ilce}_{date.today().isoformat()}.md"; out.parent.mkdir(exist_ok=True,parents=True); out.write_text("\n".join(L),encoding="utf-8"); print("Rapor:",out)
+
 if __name__=="__main__":
     ap=argparse.ArgumentParser(); sp=ap.add_subparsers(dest="cmd",required=True)
-    for n in("init","stats","recheck-list","coverage-init","coverage","rescore","batches"): sp.add_parser(n)
-    sp.add_parser("add").add_argument("file"); sp.add_parser("export").add_argument("--out")
+    for n in("credits","init","stats","recheck-list","coverage-init","coverage","rescore","batches"): sp.add_parser(n)
+    sp.add_parser("add").add_argument("file"); sp.add_parser("backup").add_argument("--out"); sp.add_parser("restore").add_argument("file")
+    rp=sp.add_parser("report"); rp.add_argument("ilce"); rp.add_argument("sektor"); rp.add_argument("--out"); sp.add_parser("export").add_argument("--out")
     sp.add_parser("list").add_argument("--top",type=int,default=50)
     cs=sp.add_parser("coverage-set"); [cs.add_argument(x) for x in("ilce","sektor","durum")]; cs.add_argument("--note")
     b=sp.add_parser("batch-log"); [b.add_argument("--"+x) for x in("ilce","sektor","saglayici","note")]; [b.add_argument("--"+x,type=float,default=0) for x in("kredi","usd","sure")]
     x=ap.parse_args()
-    {"init":lambda:(conn(),print("Hazır:",DB)),"add":lambda:add(x.file),"export":lambda:export(x.out),"stats":stats,"recheck-list":recheck,
+    {"backup":lambda:backup(x.out),"restore":lambda:restore(x.file),"credits":credits,"report":lambda:report(x.ilce,x.sektor,x.out),"init":lambda:(conn(),print("Hazır:",DB)),"add":lambda:add(x.file),"export":lambda:export(x.out),"stats":stats,"recheck-list":recheck,
      "coverage-init":coverage_init,"coverage":coverage_report,"rescore":rescore,"batches":batches,
      "coverage-set":lambda:coverage_set(x.ilce,x.sektor,x.durum,x.note),"batch-log":lambda:batch_log(x),
      "list":lambda:[print(f"{r['puan']:>3} {r['potansiyel']:7} {r['firma_adi']} – {r['ilce']} – {r['hizmet_onerisi']}") for r in rows()[:x.top]]}[x.cmd]()
