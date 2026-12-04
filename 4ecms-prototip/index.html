@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>4E Yazılım — Proje Kartları Prototipi</title>
+<style>:root{--ease:cubic-bezier(.2,.8,.2,1)}*{box-sizing:border-box;margin:0;padding:0}body{background:#060a14;color:#ecebf5;font-family:Inter,system-ui,sans-serif;line-height:1.6;padding:60px 0}h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1}
+.wrap{width:min(1200px,92vw);margin:auto}.head{margin-bottom:40px}.head h1{font-size:clamp(30px,4vw,48px)}.head p{color:#9a99b3;margin-top:10px}
+.work{position:relative;overflow:hidden}.lnk{position:absolute;inset:0;z-index:3}.vis{position:relative;overflow:hidden}.vis img{display:block}.meta{display:flex;justify-content:space-between;align-items:center;gap:10px}.tag{font-weight:600;text-transform:uppercase}.st{font-size:11px;font-weight:600;border-radius:999px;display:inline-flex}
+.work .body{display:flex;flex-direction:column;flex:1;padding:22px 24px 24px}.more{display:inline-flex}
+.work .vis{display:block;aspect-ratio:16/10;background:#060b18;border-bottom:1px solid rgba(120,160,255,.12)}.vis img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
+.work .tag{font-size:11px;letter-spacing:.12em;color:#67e8f9}.work h3{font-size:23px;margin:14px 0 10px}.work p{font-size:14.5px;line-height:1.65;color:#a9b3cc;margin-bottom:20px}
+.work .more{margin-top:auto;align-self:flex-start;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:600;color:#e6f6ff;border:1px solid rgba(103,232,249,.35);background:rgba(6,182,212,.08);transition:.35s var(--ease)}
+.st{border:1px solid transparent;padding:5px 11px}.st-active{color:#5eead4;background:rgba(20,184,166,.14);border-color:rgba(45,212,191,.35)}.st-proto{color:#7cb6ff;background:rgba(59,130,246,.16);border-color:rgba(96,165,250,.4)}.st-dev{color:#fdab6b;background:rgba(249,115,22,.15);border-color:rgba(251,146,60,.4)}
+.work{animation:workIn .8s var(--ease) backwards;animation-delay:calc(var(--i)*80ms)}
+
+.works{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:stretch;grid-auto-rows:1fr}
+@media (max-width:1024px){.works{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}}
+@media (max-width:640px){.works{grid-template-columns:minmax(0,1fr);gap:20px}}
+.works .work{display:flex;flex-direction:column;height:100%;border-radius:24px;border:1px solid rgba(120,160,255,.14);
+  background:linear-gradient(180deg,rgba(16,28,52,.96),rgba(8,14,28,.98));
+  box-shadow:0 18px 40px -26px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05);
+  transition:transform .5s var(--ease),box-shadow .5s var(--ease),border-color .5s var(--ease),opacity .45s var(--ease)}
+.works .work:hover{transform:none}
+.works .work-visual{display:block;height:auto;aspect-ratio:16/10;background:#060b18;border-bottom:1px solid rgba(120,160,255,.12)}
+.works .work-visual::after{content:"";position:absolute;inset:auto 0 0 0;height:38%;background:linear-gradient(180deg,transparent,rgba(8,14,28,.75));pointer-events:none;z-index:1}
+.works .work-visual img.cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease);will-change:transform}
+.works .work-visual .art{transition:transform .9s var(--ease)}
+.works .work-body{display:flex;flex-direction:column;flex:1;padding:22px 24px 24px}
+.works .work-meta{margin-bottom:14px}
+.works .tag{font-size:11px;letter-spacing:.12em;color:#67e8f9}
+.works .work h3{font-size:23px;margin-bottom:10px;color:#f4f7ff}
+.works .work p{font-size:14.5px;line-height:1.65;color:#a9b3cc}
+.works .work p{margin-bottom:20px}
+.works .work .more{margin-top:auto;align-self:flex-start;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:600;color:#e6f6ff;
+  border:1px solid rgba(103,232,249,.35);background:rgba(6,182,212,.08);transition:background .35s var(--ease),border-color .35s var(--ease),box-shadow .35s var(--ease),color .35s}
+/* durum rozetleri: Aktif = yeşil/turkuaz, Prototip = mavi, Geliştiriliyor = turuncu (veri değişmedi) */
+.works .status{border:1px solid transparent;padding:5px 11px}
+.works .status.st-active,.works .status.st-live{color:#5eead4;background:rgba(20,184,166,.14);border-color:rgba(45,212,191,.35)}
+.works .status.st-proto{color:#7cb6ff;background:rgba(59,130,246,.16);border-color:rgba(96,165,250,.4)}
+.works .status.st-dev{color:#fdab6b;background:rgba(249,115,22,.15);border-color:rgba(251,146,60,.4)}
+.works .status.st-beta{color:#5eead4;background:rgba(20,184,166,.14);border-color:rgba(45,212,191,.35)}
+.works .status.st-play{border-color:rgba(251,146,60,.4)}
+/* açılışta hafif görünme (kademeli) */
+@keyframes workIn{from{opacity:0;transform:translateY(26px) scale(.985)}}
+.works .work.rv{transition:transform .5s var(--ease),box-shadow .5s var(--ease),border-color .5s var(--ease),opacity .6s var(--ease)}
+.works .work.rv.in{animation:workIn .8s var(--ease) backwards;animation-delay:calc(var(--i,0) * 80ms)}
+.works .work:nth-child(1){--i:0}.works .work:nth-child(2){--i:1}.works .work:nth-child(3){--i:2}
+.works .work:nth-child(4){--i:0}.works .work:nth-child(5){--i:1}.works .work:nth-child(6){--i:2}
+@media (max-width:1024px) and (min-width:641px){.works .work:nth-child(odd){--i:0}.works .work:nth-child(even){--i:1}}
+@media (max-width:640px){.works .work{--i:0!important}}
+/* hover: hafif yükselme + büyüme, parlama, görselde yakınlaşma (yalnızca imleç olan cihazlarda) */
+@media (hover:hover) and (pointer:fine){
+  .works .work:hover{transform:translateY(-8px) scale(1.02);border-color:rgba(34,211,238,.5);
+    box-shadow:0 34px 70px -28px rgba(6,182,212,.45),0 0 0 1px rgba(34,211,238,.18),0 0 48px -12px rgba(59,130,246,.35)}
+  .works .work:hover .work-visual img.cover{transform:scale(1.05)}
+  .works .work:hover .more{background:linear-gradient(120deg,#06b6d4,#3b82f6);border-color:transparent;color:#fff;box-shadow:0 10px 28px -10px rgba(6,182,212,.7)}
+}
+.works .work:focus-within{border-color:rgba(34,211,238,.55);box-shadow:0 0 0 3px rgba(34,211,238,.18)}
+@media (prefers-reduced-motion:reduce){.works .work:hover,.works .work:hover .work-visual img.cover{transform:none}}
+
+</style></head><body><div class="wrap"><div class="head"><h1>Projeler &amp; Ürünler</h1><p>Prototip: 6 kart, aynı boyut, hover ile yükselme ve parlama.</p></div><div class="works"><article class="work" data-k="saas" style="--i:0"><a class="lnk" href="#" aria-label="İmece projesini incele"></a><div class="vis"><img src="kapak-imece.svg" alt="İmece — proje kapak görseli" width="640" height="400" loading="lazy" decoding="async"></div><div class="body"><div class="meta"><span class="tag">Pazaryeri Uygulaması</span><span class="st st-dev">Geliştiriliyor</span></div><h3>İmece</h3><p>Samsun odaklı ev hizmetleri ilan–teklif pazaryeri: ihtiyacınızı ilan olarak açın, hizmet verenler teklif versin.</p><span class="more">Projeyi incele →</span></div></article><article class="work" data-k="saas" style="--i:1"><a class="lnk" href="#" aria-label="Gelsin projesini incele"></a><div class="vis"><img src="kapak-gelsin.svg" alt="Gelsin — proje kapak görseli" width="640" height="400" loading="lazy" decoding="async"></div><div class="body"><div class="meta"><span class="tag">Abonelik Platformu</span><span class="st st-dev">Geliştiriliyor</span></div><h3>Gelsin</h3><p>Berbere gidemeyenler için: berberi eve, ofise, işyerine ya da hastaneye çağırma uygulaması. Berberler aylık abonelikle katılır.</p><span class="more">Projeyi incele →</span></div></article><article class="work" data-k="game" style="--i:2"><a class="lnk" href="#" aria-label="HumaFall projesini incele"></a><div class="vis"><img src="kapak-humafall.svg" alt="HumaFall — proje kapak görseli" width="640" height="400" loading="lazy" decoding="async"></div><div class="body"><div class="meta"><span class="tag">Arcade Oyun</span><span class="st st-proto">Prototip</span></div><h3>HumaFall</h3><p>Türk kültüründeki Hüma kuşundan ilham alan, sürükleyerek kontrol edilen, her yaşa uygun süzülme oyunu.</p><span class="more">Projeyi incele →</span></div></article><article class="work" data-k="media" style="--i:0"><a class="lnk" href="#" aria-label="4EMUSIC projesini incele"></a><div class="vis"><img src="kapak-4emusic.svg" alt="4EMUSIC — proje kapak görseli" width="640" height="400" loading="lazy" decoding="async"></div><div class="body"><div class="meta"><span class="tag">Müzik Prodüksiyonu</span><span class="st st-active">Aktif</span></div><h3>4EMUSIC</h3><p>Kendi şarkılarımızı üretiyoruz; markanız, projeniz veya içerikleriniz için size özel müzik de üretebiliriz.</p><span class="more">Projeyi incele →</span></div></article><article class="work" data-k="media" style="--i:1"><a class="lnk" href="#" aria-label="KurgumTv projesini incele"></a><div class="vis"><img src="kapak-kurgumtv.svg" alt="KurgumTv — proje kapak görseli" width="640" height="400" loading="lazy" decoding="async"></div><div class="body"><div class="meta"><span class="tag">Sosyal Medya Kanalı</span><span class="st st-active">Aktif</span></div><h3>KurgumTv</h3><p>3D ve 2D animasyon diziler, belgeseller ve daha birçok yapımın yer aldığı sosyal medya kanalımız. Sizin için de bu tür videolar hazırlayabiliriz.</p><span class="more">Projeyi incele →</span></div></article><article class="work" data-k="saas" style="--i:2"><a class="lnk" href="#" aria-label="CRM Uygulaması projesini incele"></a><div class="vis"><img src="kapak-crm-uygulamasi.svg" alt="CRM Uygulaması — proje kapak görseli" width="640" height="400" loading="lazy" decoding="async"></div><div class="body"><div class="meta"><span class="tag">Müşteri İlişkileri Yönetimi</span><span class="st st-dev">Geliştiriliyor</span></div><h3>CRM Uygulaması</h3><p>İşletmeler için geliştirdiğimiz müşteri ilişkileri yönetimi (CRM) uygulaması.</p><span class="more">Projeyi incele →</span></div></article></div></div></body></html>
