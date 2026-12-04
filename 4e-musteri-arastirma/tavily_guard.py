@@ -77,7 +77,18 @@ def usage_after(before):
         if u["used"] > before: return u["used"]
     return read_usage()["used"]   # fark 0 kalırsa 0 olarak kaydedilir (gecikme notu eklenir)
 
+ALLOW_FILE = leads.HOME / "data" / "izinli_partiler.json"
+def allowed():
+    """Kural 8: yalnızca kullanıcı onaylı ilçe×sektör partileri. Varsayılan: pilot (Atakum × Güzellik)."""
+    if ALLOW_FILE.exists(): return {tuple(x) for x in json.loads(ALLOW_FILE.read_text(encoding="utf-8"))}
+    return {("Atakum", "Güzellik salonu ve kuaför")}
+def allow(a):
+    cur = allowed(); cur.add((a.ilce, a.sektor)); ALLOW_FILE.parent.mkdir(parents=True, exist_ok=True)
+    ALLOW_FILE.write_text(json.dumps(sorted(cur), ensure_ascii=False), encoding="utf-8"); print("İzinli partiler:", sorted(cur))
+
 def run(a):
+    if (a.ilce, a.sektor) not in allowed(): die(f"{a.ilce}/{a.sektor} onaylı parti değil. Yalnızca kullanıcı onayıyla `allow` ile eklenir; tüm ilçe/sektörler tek seferde araştırılamaz.")
+    if a.ilce not in leads.ILCELER or a.sektor not in leads.SEKTORLER: die("Geçersiz ilçe/sektör")
     c = leads.conn(); u, spent = preflight("mini", c)
     print(f"ÖN KONTROL TAMAM: kullanım={u['used']}/{u['plan_limit']} | pilot harcanan={spent}/{PILOT_BUDGET}")
     query = a.query or Path(a.query_file).read_text(encoding="utf-8")
@@ -124,6 +135,7 @@ def usage_schema(a):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); sp = ap.add_subparsers(dest="cmd", required=True)
+    al = sp.add_parser("allow"); al.add_argument("ilce"); al.add_argument("sektor")
     sp.add_parser("preflight"); sp.add_parser("usage-schema"); k = sp.add_parser("ack"); k.add_argument("request_id"); k.add_argument("--harcanan", type=float, required=True)
     r = sp.add_parser("run"); r.add_argument("--ilce", required=True); r.add_argument("--sektor", required=True)
     g = r.add_mutually_exclusive_group(required=True); g.add_argument("--query"); g.add_argument("--query-file")
@@ -134,5 +146,6 @@ if __name__ == "__main__":
     if a.cmd == "preflight": u, sp_ = preflight(); print("Ön kontrol tamam:", u, "pilot harcanan:", sp_)
     elif a.cmd == "usage-schema": usage_schema(a)
     elif a.cmd == "ack": ack(a)
+    elif a.cmd == "allow": allow(a)
     elif a.cmd == "run": run(a)
     else: status_cmd(a)
