@@ -11,6 +11,8 @@ export function voiceCheck(s: Scene) {
   return { words, est: Math.round(est * 10) / 10, ok: est <= s.duration - 0.5, max: Math.floor((s.duration - 0.5) * rate) }
 }
 
+export const isNarrator = (speaker: string) => /^anlatıcı/i.test(speaker.trim())
+
 export function characterLock(p: Project) {
   const b = p.brief
   const lines = [`MAIN CHARACTER: ${b.heroName || 'Murat'} — ${b.heroDesc.trim() || DEFAULT_HERO}.`]
@@ -63,7 +65,9 @@ export function videoPrompts(p: Project): ClipPrompt[] {
         `CAMERA: ${s.cameraAngle}. Movement: ${s.cameraMove}. Keep the subject framed with safe margins for later titles.`,
         `CHARACTER ACTION (${part.from}–${part.to}s of this scene): ${s.characterAction} Time it as: ${Math.round(dur * 0.3)}s setup, ${Math.round(dur * 0.5)}s main action, ${dur - Math.round(dur * 0.3) - Math.round(dur * 0.5)}s settle into the end pose.`,
         part.dialogue
-          ? `DIALOGUE (speak in natural Turkish, ${s.speaker}, emotion: ${s.emotion}, pace: ${s.pace.toLowerCase()}; lip movements must be synchronized with the speech):\n"${part.dialogue}"`
+          ? (isNarrator(s.speaker)
+            ? `VOICEOVER (natural Turkish, ${s.speaker}, emotion: ${s.emotion}, pace: ${s.pace.toLowerCase()}). Off-screen narration: no character speaks on camera, no mouth movement; the voice is recorded separately and added in post:\n"${part.dialogue}"`
+            : `DIALOGUE (speak in natural Turkish, ${s.speaker}, emotion: ${s.emotion}, pace: ${s.pace.toLowerCase()}; lip movements must be synchronized with the speech):\n"${part.dialogue}"`)
           : 'DIALOGUE: none in this clip (ambient audio only).',
         `AUDIO: ${s.sfx}. Background music: ${s.music}.`,
         'ON-SCREEN TEXT: do NOT generate any text, subtitles, captions, logos or watermarks inside the video. Titles are added in post-production.',

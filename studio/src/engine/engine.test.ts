@@ -28,12 +28,17 @@ describe('video promptları', () => {
     expect(c).toHaveLength(3)
     for (const x of c) {
       expect(x.text).toContain('MAIN CHARACTER')
-      expect(x.text).toContain('lip movements must be synchronized')
       expect(x.text).toContain('do NOT generate any text')
       expect(x.seconds).toBeLessThanOrEqual(10)
     }
     expect(c[1].text).toContain('directly follows scene 1')
     expect(c[0].text).toContain('Next scene opens with')
+  })
+  it('anlatıcı kamera dışı seslendirme, ekrandaki karakter dudak senkronu alır', () => {
+    expect(videoPrompts(p)[0].text).toContain('Off-screen narration')
+    const q = createProject(briefFromIdea(IDEAS[0]))
+    q.scenes[0].speaker = 'Pamuk'
+    expect(videoPrompts(q)[0].text).toContain('lip movements must be synchronized')
   })
   it('10 sn üstü sahne parçalara bölünür ve devamlılık komutu alır', () => {
     const q = createProject(briefFromIdea(IDEAS[0]))
