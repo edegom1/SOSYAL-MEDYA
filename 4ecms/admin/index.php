@@ -7,6 +7,8 @@ declare(strict_types=1);
 
 header('X-Robots-Tag: noindex, nofollow', true);
 header('Cache-Control: no-store, private');
+header('Pragma: no-cache');
+send_security_headers(true);
 start_session();
 
 const ADMIN_MENU_TYPES = ['page', 'service', 'solution', 'project', 'post', 'package', 'faq'];
@@ -174,49 +176,89 @@ if (users_count() === 0) {
         $err = '';
         if (mb_strlen($name) < 2) $err = 'Adınızı yazın.';
         elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) $err = 'Geçerli bir e-posta yazın.';
-        elseif (strlen($pw) < 8) $err = 'Şifre en az 8 karakter olmalı.';
+        elseif ($p = password_problem($pw)) $err = $p;
         elseif ($pw !== post('password2')) $err = 'Şifreler eşleşmiyor.';
+        elseif (!setup_code_valid((string) post('code'))) { $err = 'Kurulum kodu hatalı.'; security_log('kurulum-kod-hatali'); }
         if (!$err) {
             db()->prepare('INSERT INTO users (name, email, password_hash) VALUES (?,?,?)')->execute([$name, $email, password_hash($pw, PASSWORD_DEFAULT)]);
             session_regenerate_id(true);
             $_SESSION['uid'] = (int) db()->lastInsertId();
-            admin_back('', 'Kurulum tamamlandı. Hoş geldiniz!');
+            @unlink(setup_code_file());
+            security_log('kurulum-tamam', $email);
+            admin_back('', 'Kurulum tamamlandı. Hoş geldiniz! Güvenliğiniz için Hesabım sayfasından iki adımlı doğrulamayı açmanızı öneririz.');
         }
         admin_view('setup', ['error' => $err, 'old' => $_POST], true);
     }
+    setup_code(); // kodu oluştur (storage/kurulum-kodu.txt)
     admin_view('setup', ['error' => '', 'old' => []], true);
 }
 
 if (($seg[0] ?? '') === 'giris') {
     if (current_user()) redirect_to(A());
-    $error = '';
-    if ($method === 'POST') {
-        $ip = client_ip();
-        db()->prepare('DELETE FROM login_attempts WHERE at < ?')->execute([time() - 900]);
+    $error = ''; $step = 'pw'; $email = '';
+    $ip = client_ip();
+    $DUMMY = '$2y$10$2sp0d7RYSbwMxFjgnIe4cudt.g4TfGsog1M4S32yZIhLmxvJD3zwC'; // var olmayan hesapta da parola doğrulama süresini eşitler
+    $locked = function (string $key, int $max): bool {
         $st = db()->prepare('SELECT COUNT(*) FROM login_attempts WHERE ip = ? AND at > ?');
-        $st->execute([$ip, time() - 900]);
-        if ((int) $st->fetchColumn() >= 5) {
-            $error = 'Çok fazla hatalı deneme. Lütfen 15 dakika sonra tekrar deneyin.';
-        } else {
-            $st = db()->prepare('SELECT * FROM users WHERE email = ?');
-            $st->execute([trim(post('email'))]);
-            $u = $st->fetch();
-            if ($u && password_verify((string) post('password'), $u['password_hash'])) {
-                session_regenerate_id(true);
-                $_SESSION['uid'] = (int) $u['id'];
-                db()->prepare('UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE id = ?')->execute([$u['id']]);
-                db()->prepare('DELETE FROM login_attempts WHERE ip = ?')->execute([$ip]);
-                if (password_needs_rehash($u['password_hash'], PASSWORD_DEFAULT))
-                    db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([password_hash((string) post('password'), PASSWORD_DEFAULT), $u['id']]);
-                $next = (string) ($_SESSION['after_login'] ?? A());
-                unset($_SESSION['after_login']);
-                redirect_to(str_starts_with($next, A()) ? $next : A(), 303);
+        $st->execute([$key, time() - 900]);
+        return (int) $st->fetchColumn() >= $max;
+    };
+    $fail = fn(string $key) => db()->prepare('INSERT INTO login_attempts (ip, at) VALUES (?, ?)')->execute([$key, time()]);
+    $finish = function (array $u) use ($ip) {
+        session_regenerate_id(true);
+        unset($_SESSION['pre2fa']);
+        $_SESSION['uid'] = (int) $u['id']; $_SESSION['born'] = time(); $_SESSION['last'] = time(); $_SESSION['rot'] = time();
+        $_SESSION['ua'] = hash('sha256', (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''));
+        db()->prepare('UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE id = ?')->execute([$u['id']]);
+        db()->prepare('DELETE FROM login_attempts WHERE ip = ? OR ip = ?')->execute([$ip, 'u:' . sha1(mb_strtolower($u['email']))]);
+        security_log('giris-basarili', $u['email']);
+        $next = (string) ($_SESSION['after_login'] ?? A());
+        unset($_SESSION['after_login']);
+        redirect_to(str_starts_with($next, A()) && !str_contains($next, '//') ? $next : A(), 303);
+    };
+    $pre = $_SESSION['pre2fa'] ?? null;
+    if ($pre && time() - (int) $pre['t'] > 300) { unset($_SESSION['pre2fa']); $pre = null; }
+    if ($pre) $step = '2fa';
+    if ($method === 'POST') {
+        db()->prepare('DELETE FROM login_attempts WHERE at < ?')->execute([time() - 900]);
+        usleep(random_int(150000, 350000)); // kaba kuvvet hızını ve zamanlama farklarını düşürür
+        if (post('step') === '2fa' && $pre) {
+            $st = db()->prepare('SELECT * FROM users WHERE id = ?'); $st->execute([(int) $pre['uid']]); $u = $st->fetch();
+            $ukey = 'u:' . sha1(mb_strtolower((string) ($u['email'] ?? '')));
+            if (!$u || $locked($ip, 8) || $locked($ukey, 10)) { unset($_SESSION['pre2fa']); $error = 'Çok fazla hatalı deneme. Lütfen 15 dakika sonra tekrar deneyin.'; $step = 'pw'; }
+            else {
+                $code = (string) post('code'); $ok = false;
+                if (preg_match('~^\s*\d{3}\s?\d{3}\s*$~', $code) && $u['totp_secret'] && ($c = totp_verify($u['totp_secret'], $code, (int) $u['totp_last']))) {
+                    db()->prepare('UPDATE users SET totp_last = ? WHERE id = ?')->execute([$c, $u['id']]); $ok = true;
+                } elseif (recovery_code_use((int) $u['id'], $code)) { $ok = true; security_log('kurtarma-kodu-kullanildi', $u['email']); }
+                if ($ok) $finish($u);
+                $fail($ip); $fail($ukey); security_log('2fa-hatali', $u['email']);
+                $error = 'Doğrulama kodu hatalı.';
             }
-            db()->prepare('INSERT INTO login_attempts (ip, at) VALUES (?, ?)')->execute([$ip, time()]);
-            $error = 'E-posta veya şifre hatalı.';
+        } else {
+            $email = mb_strtolower(trim((string) post('email'))); $ukey = 'u:' . sha1($email);
+            if ($locked($ip, 8) || $locked($ukey, 10)) {
+                $error = 'Çok fazla hatalı deneme. Lütfen 15 dakika sonra tekrar deneyin.';
+            } else {
+                $st = db()->prepare('SELECT * FROM users WHERE lower(email) = ?'); $st->execute([$email]); $u = $st->fetch();
+                $pw = (string) post('password');
+                $valid = password_verify($pw, $u ? $u['password_hash'] : $DUMMY) && $u;
+                if ($valid) {
+                    if (password_needs_rehash($u['password_hash'], PASSWORD_DEFAULT))
+                        db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([password_hash($pw, PASSWORD_DEFAULT), $u['id']]);
+                    if (!empty($u['totp_secret'])) {
+                        session_regenerate_id(true);
+                        $_SESSION['pre2fa'] = ['uid' => (int) $u['id'], 't' => time()];
+                        $step = '2fa';
+                    } else $finish($u);
+                } else {
+                    $fail($ip); $fail($ukey); security_log('giris-hatali', $email);
+                    $error = 'E-posta veya şifre hatalı.';
+                }
+            }
         }
     }
-    admin_view('login', ['error' => $error, 'email' => post('email')], true);
+    admin_view($step === '2fa' ? 'login2fa' : 'login', ['error' => $error, 'email' => $email], true);
 }
 
 if (($seg[0] ?? '') === 'cikis') {
@@ -608,22 +650,48 @@ case 'ayarlar':
 
 /* ---------- hesap ---------- */
 case 'hesap':
+    $st = db()->prepare('SELECT * FROM users WHERE id = ?'); $st->execute([$user['id']]);
+    $u = $st->fetch();
     if ($method === 'POST') {
-        $st = db()->prepare('SELECT * FROM users WHERE id = ?'); $st->execute([$user['id']]);
-        $u = $st->fetch();
+        $act = (string) post('act', 'profil');
+        if ($act === 'totp_start') {
+            $_SESSION['totp_pending'] = totp_new_secret();
+            admin_back('hesap');
+        }
+        if ($act === 'totp_enable') {
+            $sec = (string) ($_SESSION['totp_pending'] ?? '');
+            $c = $sec ? totp_verify($sec, (string) post('code')) : null;
+            if (!$c) admin_back('hesap', 'Kod hatalı. Uygulamadaki güncel 6 haneli kodu girin.', 'err');
+            [$plain, $hash] = recovery_codes_new();
+            db()->prepare('UPDATE users SET totp_secret = ?, totp_recovery = ?, totp_last = ? WHERE id = ?')->execute([$sec, $hash, $c, $u['id']]);
+            unset($_SESSION['totp_pending']);
+            $_SESSION['recovery_show'] = $plain;
+            security_log('2fa-acildi', $u['email']);
+            admin_back('hesap', 'İki adımlı doğrulama açıldı. Kurtarma kodlarını güvenli bir yere kaydedin.');
+        }
         if (!password_verify((string) post('current'), $u['password_hash'])) admin_back('hesap', 'Mevcut şifre hatalı.', 'err');
+        if ($act === 'totp_disable') {
+            db()->prepare('UPDATE users SET totp_secret = NULL, totp_recovery = NULL, totp_last = 0 WHERE id = ?')->execute([$u['id']]);
+            security_log('2fa-kapatildi', $u['email']);
+            admin_back('hesap', 'İki adımlı doğrulama kapatıldı.');
+        }
         $name = trim((string) post('name')); $email = trim((string) post('email'));
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) admin_back('hesap', 'Geçerli bir e-posta yazın.', 'err');
-        db()->prepare('UPDATE users SET name = ?, email = ? WHERE id = ?')->execute([$name, $email, $u['id']]);
         $pw = (string) post('password');
         if ($pw !== '') {
-            if (strlen($pw) < 8 || $pw !== post('password2')) admin_back('hesap', 'Yeni şifre en az 8 karakter olmalı ve tekrarı eşleşmeli.', 'err');
+            if ($p = password_problem($pw)) admin_back('hesap', $p, 'err');
+            if ($pw !== post('password2')) admin_back('hesap', 'Yeni şifre tekrarı eşleşmiyor.', 'err');
+        }
+        db()->prepare('UPDATE users SET name = ?, email = ? WHERE id = ?')->execute([$name, $email, $u['id']]);
+        if ($pw !== '') {
             db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([password_hash($pw, PASSWORD_DEFAULT), $u['id']]);
             session_regenerate_id(true);
+            security_log('sifre-degisti', $email);
         }
         admin_back('hesap', 'Hesap bilgileri güncellendi.');
     }
-    admin_view('account', ['u' => $user]);
+    $recovery = $_SESSION['recovery_show'] ?? null; unset($_SESSION['recovery_show']);
+    admin_view('account', ['u' => $u, 'totp_pending' => $_SESSION['totp_pending'] ?? null, 'recovery' => $recovery]);
 
 default:
     http_response_code(404);

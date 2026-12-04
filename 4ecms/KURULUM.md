@@ -18,7 +18,7 @@ Türkiye'deki standart cPanel / Plesk hostinglerin neredeyse tamamı uygundur:
 2. Zip dosyasının içeriğini `public_html` klasörüne yükleyip açın. `.htaccess` dosyasının da yüklendiğinden emin olun (gizli dosyaları göster).
 3. `storage/` ve `uploads/` klasörlerinin yazma izni **755** (bazı hostinglerde 775) olsun.
 4. SSL'i (Let's Encrypt) hosting panelinden etkinleştirin. Site `https://` ve `www`'suz adrese otomatik yönlenir.
-5. Tarayıcıda `https://4eyazilim.com/yonetim` adresine gidin. İlk girişte **yönetici hesabı oluşturma** ekranı açılır. Güçlü bir şifre belirleyin.
+5. Tarayıcıda `https://4eyazilim.com/yonetim` adresine gidin. **Kurulum kodu** istenir: FTP / Dosya Yöneticisi ile `storage/kurulum-kodu.txt` dosyasını açıp kodu yazın (başkasının sizden önce yönetici hesabı açmasını engeller). Ardından yönetici hesabını oluşturun; şifre en az 12 karakter olmalı. Kurulum bitince kod dosyası otomatik silinir.
 6. Yönetim paneli → **Ayarlar → Genel** bölümünden *Site adresi* alanına `https://4eyazilim.com` yazın.
 
 > Nginx kullanan bir sunucudaysanız: tüm istekleri `index.php`'ye yönlendiren `try_files $uri $uri/ /index.php?$query_string;` kuralı ekleyin ve `app/`, `storage/`, `templates/` klasörlerine erişimi kapatın.
@@ -69,3 +69,18 @@ Bu ikisini düzenli olarak (haftada bir) bilgisayarınıza indirmeniz yeterlidir
 ## 7. E-posta bildirimi
 
 Form mesajları panele kaydedilir ve PHP `mail()` ile e-postanıza gönderilir. Bazı hostinglerde `mail()` kapalı olabilir veya mesajlar spam'e düşebilir. Bu durumda hosting panelinden `noreply@4eyazilim.com` adresini oluşturun. Mesajlar her durumda **Yönetim paneli → Mesajlar** bölümünde görünür.
+
+
+## Güvenlik (canlıya almadan önce okuyun)
+
+**Bu sürümde olanlar:** İçerik Güvenlik Politikası (CSP), HSTS, X-Frame-Options, nosniff, Referrer/Permissions/COOP/CORP başlıkları; `HttpOnly` + `Secure` + `__Host-` önekli oturum çerezi ve oturumların `storage/sessions` içinde saklanması; boşta 2 saat / mutlak 12 saat oturum süresi; Origin + CSRF jetonu denetimi; IP ve hesap bazlı giriş kilidi (15 dk), zamanlama eşitleme; **iki adımlı doğrulama (TOTP) + kurtarma kodları**; 12+ karakter şifre ilkesi; kurulum kodu; güvenli görsel/SVG yükleme; yüklenen klasörlerde betik çalıştırmanın kapatılması; `app/`, `storage/`, `templates/`, `admin/` klasörleri, yedek/veritabanı dosyaları ve doğrudan `.php` erişiminin engellenmesi; yalnızca GET/HEAD/POST/OPTIONS; form alanı uzunluk sınırları, açık yönlendirme koruması; YouTube sorgularında SSRF/XXE koruması; hata ayrıntılarının ziyaretçiden gizlenip `storage/logs/php-hata.log` dosyasına yazılması; güvenlik olaylarının `storage/logs/guvenlik.log` dosyasına kaydı; `/.well-known/security.txt`.
+
+**Sizin yapmanız gerekenler:**
+1. SSL'i etkinleştirin (HSTS ve `__Host-` çerezi yalnızca https'te devreye girer).
+2. **Ayarlar → Genel → Site adresi** alanına `https://4eyazilim.com` yazın (Host başlığı zehirlenmesine karşı).
+3. Panele girince **Hesabım → İki adımlı doğrulama**yı kurun ve kurtarma kodlarını güvenli bir yere kaydedin.
+4. İsterseniz panel adresini değiştirin: sunucuda `ADMIN_PATH` ortam değişkenini tanımlayın (ör. `ADMIN_PATH=panel-4e`). Varsayılan `/yonetim`.
+5. PHP sürümünü güncel tutun (8.2 / 8.3) ve hosting panelinden otomatik yedeği açın. `storage/site.sqlite` en önemli dosyadır.
+6. Ayarlar'daki **Ek kod (head/body)** alanına eklenen *satır içi* betikler CSP nedeniyle çalışmaz; harici betikler için ilgili alan adını `app/security.php` içindeki `script-src` listesine ekleyin (Google Analytics / GTM zaten izinlidir).
+7. Mevcut siteye güncelleme yaparken `storage/` ve `uploads/` klasörlerinin **içeriğini silmeyin**; zip bu klasörlerde yalnızca koruma dosyalarını (`.htaccess`, `index.html`) içerir.
+8. Nginx kullanıyorsanız `.htaccess` kuralları çalışmaz; `app/`, `storage/`, `templates/`, `admin/` ve `uploads/*.php` erişimini sunucu yapılandırmasında kapatın (başlıkların çoğu zaten PHP tarafından da gönderilir).

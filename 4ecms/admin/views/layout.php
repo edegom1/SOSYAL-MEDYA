@@ -55,7 +55,7 @@ $unread = unread_count();
     <div class="mgrid" id="mmGrid"><p class="muted">Yükleniyor…</p></div>
   </div>
 </div>
-<script>window.ADMIN = {base: <?= json_encode(A()) ?>, csrf: <?= json_encode(csrf_token()) ?>, site: <?= json_encode(base_url()) ?>, siteName: <?= json_encode(setting('site_name', '4E Yazılım')) ?>};</script>
+<script nonce="<?= csp_nonce() ?>">window.ADMIN = {base: <?= json_encode(A()) ?>, csrf: <?= json_encode(csrf_token()) ?>, site: <?= json_encode(base_url()) ?>, siteName: <?= json_encode(setting('site_name', '4E Yazılım')) ?>};</script>
 <script src="<?= asset('js/admin.js') ?>" defer></script>
 </body>
 </html>

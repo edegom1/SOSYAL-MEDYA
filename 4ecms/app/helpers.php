@@ -25,8 +25,9 @@ function base_url(): string
 {
     $u = cfg('site_url') ?: setting('site_url', '');
     if ($u) return rtrim($u, '/');
-    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
-    return ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost');
+    $host = (string) ($_SERVER['HTTP_HOST'] ?? '');
+    if (!preg_match('~^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?(:\d{1,5})?$~i', $host)) $host = 'localhost';
+    return (is_https() ? 'https' : 'http') . '://' . $host;
 }
 
 function url(string $path = '/'): string
@@ -75,10 +76,31 @@ function is_post(): bool { return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POS
 function start_session(): void
 {
     if (session_status() === PHP_SESSION_ACTIVE) return;
-    session_name('4esid');
-    session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax',
-        'secure' => str_starts_with(base_url(), 'https')]);
+    $https = is_https();
+    $dir = dirname(cfg('db_path')) . '/sessions'; // paylaşımlı sunucuda ortak /tmp yerine korumalı klasör
+    if (!is_dir($dir)) @mkdir($dir, 0700, true);
+    if (is_dir($dir) && is_writable($dir)) session_save_path($dir);
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
+    ini_set('session.use_trans_sid', '0');
+    ini_set('session.cookie_httponly', '1');
+    ini_set('session.gc_maxlifetime', '7200');
+    session_name($https ? '__Host-4esid' : '4esid');
+    session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax', 'secure' => $https]);
     session_start();
+
+    $now = time();
+    if (!empty($_SESSION['uid'])) {
+        $ua = hash('sha256', (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''));
+        $_SESSION['ua'] ??= $ua; $_SESSION['born'] ??= $now; $_SESSION['last'] ??= $now; $_SESSION['rot'] ??= $now;
+        if ($_SESSION['ua'] !== $ua || $now - $_SESSION['last'] > 7200 || $now - $_SESSION['born'] > 43200) {
+            // boşta kalma (2 sa), mutlak süre (12 sa) veya tarayıcı değişimi: oturumu bitir
+            $_SESSION = []; session_regenerate_id(true);
+            return;
+        }
+        $_SESSION['last'] = $now;
+        if ($now - $_SESSION['rot'] > 900) { session_regenerate_id(true); $_SESSION['rot'] = $now; }
+    }
 }
 
 function csrf_token(): string
@@ -92,6 +114,7 @@ function csrf_field(): string { return '<input type="hidden" name="_csrf" value=
 function csrf_check(): void
 {
     start_session();
+    if (!same_origin_request()) { http_response_code(403); exit('Güvenlik denetimi: istek bu siteden gelmiyor.'); }
     if (!hash_equals($_SESSION['csrf'] ?? '', (string) ($_POST['_csrf'] ?? ''))) {
         http_response_code(419);
         exit('Oturum süresi doldu. Lütfen sayfayı yenileyip tekrar deneyin.');
@@ -258,9 +281,11 @@ function cache_clear(): int
 
 function youtube_http(string $url): ?string
 {
+    $u = parse_url($url);
+    if (($u['scheme'] ?? '') !== 'https' || !in_array(strtolower($u['host'] ?? ''), ['www.youtube.com', 'youtube.com'], true)) return null; // SSRF koruması
     if (function_exists('curl_init')) {
         $ch = curl_init($url);
-        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_TIMEOUT => 6, CURLOPT_CONNECTTIMEOUT => 4,
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3, CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_MAXFILESIZE => 5242880, CURLOPT_TIMEOUT => 6, CURLOPT_CONNECTTIMEOUT => 4,
             CURLOPT_USERAGENT => 'Mozilla/5.0 (compatible; 4EYazilimBot/1.0)', CURLOPT_HTTPHEADER => ['Accept-Language: tr-TR,tr;q=0.9'], CURLOPT_COOKIE => 'CONSENT=YES+1; SOCS=CAI']);
         $r = curl_exec($ch); $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
         return ($r !== false && $code === 200) ? (string) $r : null;
@@ -274,7 +299,8 @@ function youtube_parse_feed(string $xml, int $limit = 6): array
 {
     $out = [];
     $prev = libxml_use_internal_errors(true);
-    $x = simplexml_load_string($xml);
+    if (stripos($xml, '<!DOCTYPE') !== false || stripos($xml, '<!ENTITY') !== false) return [];
+    $x = simplexml_load_string($xml, 'SimpleXMLElement', LIBXML_NONET);
     libxml_use_internal_errors($prev);
     if (!$x) return [];
     $ns = $x->getNamespaces(true);
@@ -357,7 +383,9 @@ function send_mail(string $to, string $subject, string $body, string $replyTo = 
 {
     if (!$to) return false;
     $from = 'noreply@' . (parse_url(base_url(), PHP_URL_HOST) ?: 'localhost');
-    $headers = "MIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nFrom: " . setting('site_name', '4E Yazılım') . " <$from>\r\n";
+    $fromName = preg_replace('~[\r\n<>"]+~', ' ', (string) setting('site_name', '4E Yazılım'));
+    $to = preg_replace('~[\r\n,;]+~', '', $to);
+    $headers = "MIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nFrom: $fromName <$from>\r\n";
     if ($replyTo && filter_var($replyTo, FILTER_VALIDATE_EMAIL)) $headers .= "Reply-To: $replyTo\r\n";
     return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers);
 }
@@ -372,6 +400,10 @@ function handle_upload(array $f, string $alt = ''): ?string
     $mime = (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
     $ok = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif', 'image/svg+xml' => 'svg'];
     if (!isset($ok[$mime])) throw new RuntimeException('Sadece JPG, PNG, WebP, GIF veya SVG yükleyebilirsiniz.');
+    if ($mime !== 'image/svg+xml') {
+        $info = @getimagesize($f['tmp_name']);
+        if (!$info || $info[0] < 1 || $info[1] < 1 || $info[0] * $info[1] > 50000000) throw new RuntimeException('Geçersiz veya çok büyük görsel.');
+    }
     $dir = date('Y/m');
     $abs = cfg('upload_dir') . '/' . $dir;
     if (!is_dir($abs)) mkdir($abs, 0775, true);
@@ -380,11 +412,14 @@ function handle_upload(array $f, string $alt = ''): ?string
     $w = $h = null;
     if ($mime === 'image/svg+xml') {
         $svg = file_get_contents($f['tmp_name']);
-        if (preg_match('~<script|on\w+\s*=|javascript:~i', $svg)) throw new RuntimeException('Güvensiz SVG.');
+        if (preg_match('~<\s*(script|foreignObject|iframe|embed|object|audio|video|animate|set|handler|listener)\b|<!(DOCTYPE|ENTITY)|\bon\w+\s*=|(java|vb)script:|data:\s*text/html|(href|src)\s*=\s*["\']\s*(https?:|//|data:)|@import|url\(\s*["\']?\s*(https?:|//|data:)~i', $svg))
+            throw new RuntimeException('Güvensiz SVG (betik, harici bağlantı veya gömülü içerik içeriyor).');
         $file = "$dir/$name.svg";
         file_put_contents(cfg('upload_dir') . '/' . $file, $svg);
+        @chmod(cfg('upload_dir') . '/' . $file, 0644);
     } elseif (function_exists('imagewebp') && $mime !== 'image/gif') {
-        $src = match ($mime) { 'image/jpeg' => imagecreatefromjpeg($f['tmp_name']), 'image/png' => imagecreatefrompng($f['tmp_name']), default => imagecreatefromwebp($f['tmp_name']) };
+        $src = match ($mime) { 'image/jpeg' => @imagecreatefromjpeg($f['tmp_name']), 'image/png' => @imagecreatefrompng($f['tmp_name']), default => @imagecreatefromwebp($f['tmp_name']) };
+        if (!$src) throw new RuntimeException('Görsel okunamadı veya bozuk.');
         $w = imagesx($src); $h = imagesy($src);
         if ($w > 1920) { $nw = 1920; $nh = (int) round($h * 1920 / $w); $dst = imagecreatetruecolor($nw, $nh); imagealphablending($dst, false); imagesavealpha($dst, true); imagecopyresampled($dst, $src, 0, 0, 0, 0, $nw, $nh, $w, $h); $src = $dst; $w = $nw; $h = $nh; }
         imagepalettetotruecolor($src); imagealphablending($src, true); imagesavealpha($src, true);

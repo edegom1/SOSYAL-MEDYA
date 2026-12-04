@@ -39,7 +39,7 @@ $isHome = $page && $page['path'] === '/';
 <script type="application/ld+json"><?= jsonld_graph($page, $seo) ?></script>
 <?php if ($ga = setting('ga4_id')): ?>
 <script async src="https://www.googletagmanager.com/gtag/js?id=<?= e($ga) ?>"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','<?= e($ga) ?>');</script>
+<script src="<?= asset('js/ga.js') ?>" data-ga="<?= e($ga) ?>"></script>
 <?php endif; ?>
 <?= setting('head_code') /* yönetim panelinden eklenen ek kod */ ?>
 </head>

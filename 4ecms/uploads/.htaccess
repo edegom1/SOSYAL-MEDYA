@@ -1,3 +1,23 @@
-<FilesMatch "\.(php|phtml|phar|php[0-9])$">
-  Require all denied
+# Yüklenen dosyalarda betik çalıştırma yok; yalnızca görsel türleri sunulur.
+Options -Indexes -ExecCGI
+<FilesMatch "\.(?i:php[0-9]?|phtml|phar|pl|py|cgi|sh|shtml|html?|js|mjs|asp|aspx|jsp)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Deny from all
+  </IfModule>
 </FilesMatch>
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+  php_flag engine off
+</IfModule>
+RemoveHandler .php .phtml .phar
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  <FilesMatch "\.svg$">
+    Header always set Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+  </FilesMatch>
+</IfModule>

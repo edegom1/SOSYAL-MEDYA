@@ -7,11 +7,12 @@ function db(): PDO
     if ($pdo) return $pdo;
     $path = cfg('db_path');
     $fresh = !file_exists($path);
-    if (!is_dir(dirname($path))) mkdir(dirname($path), 0775, true);
+    if (!is_dir(dirname($path))) mkdir(dirname($path), 0750, true);
     $pdo = new PDO('sqlite:' . $path, null, null, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
     ]);
+    if ($fresh) @chmod($path, 0640);
     $pdo->exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;');
     migrate($pdo);
     if ($fresh || !(int) $pdo->query('SELECT COUNT(*) FROM contents')->fetchColumn()) {
@@ -98,6 +99,10 @@ function migrate(PDO $pdo): void
 
     CREATE TABLE IF NOT EXISTS login_attempts (ip TEXT, at INTEGER);
     SQL);
+    // iki adımlı doğrulama sütunları (mevcut kurulumlarda otomatik eklenir)
+    $cols = array_column($pdo->query('PRAGMA table_info(users)')->fetchAll(), 'name');
+    foreach (['totp_secret' => 'TEXT', 'totp_recovery' => 'TEXT', 'totp_last' => 'INTEGER DEFAULT 0'] as $c => $t)
+        if (!in_array($c, $cols, true)) $pdo->exec("ALTER TABLE users ADD COLUMN $c $t");
 }
 
 /**

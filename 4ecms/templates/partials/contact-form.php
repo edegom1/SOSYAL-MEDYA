@@ -1,7 +1,7 @@
 <?php
 /** Teklif / iletişim formu. $title (ops.), $subject (ops. varsayılan konu) */
 $err = null; $old = [];
-if (!empty($_COOKIE['4esid'])) {
+if ((!empty($_COOKIE['4esid']) || !empty($_COOKIE['__Host-4esid']))) {
     start_session();
     $err = $_SESSION['form_error'] ?? null; $old = $_SESSION['form_old'] ?? [];
     unset($_SESSION['form_error'], $_SESSION['form_old']);
