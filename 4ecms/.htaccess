@@ -2,6 +2,7 @@
 Options -Indexes -MultiViews
 DirectoryIndex index.php
 AddDefaultCharset UTF-8
+AddType application/vnd.android.package-archive .apk
 
 <IfModule mod_rewrite.c>
   RewriteEngine On

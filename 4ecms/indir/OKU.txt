@@ -1,0 +1,1 @@
+Buraya {proje-slug}.apk koyun (ör. humafall.apk). Dosya varsa proje sayfasında İndir düğmesi otomatik görünür.
