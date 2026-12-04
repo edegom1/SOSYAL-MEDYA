@@ -207,3 +207,12 @@ document.addEventListener('click', e => {
     (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el);
   }
 });
+
+/* YouTube hafif oynatıcı: küçük resme basılınca gömülü video açılır (sayfa yüklenirken YouTube betiği çekilmez) */
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-yt]'); if (!c) return;
+  const f = document.createElement('iframe');
+  f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(c.dataset.yt) + '?autoplay=1&rel=0&playsinline=1';
+  f.title = c.getAttribute('aria-label') || 'YouTube videosu'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.className = 'yt-frame';
+  c.replaceWith(f);
+});
