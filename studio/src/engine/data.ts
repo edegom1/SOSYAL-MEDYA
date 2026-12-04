@@ -106,7 +106,7 @@ export const IDEAS: IdeaDef[] = [
     hook: 'Saat gece 03:00. Telefon bildirimle dolu. Nöbette bir kedi var.', slogan: 'Siz uyuyun, asistanınız nöbette.', cta: '4E Yazılım\'da ücretsiz demo alın',
     setting: 'loş bir ev ofisi, gece, masada parlayan telefon', heroName: 'Pamuk',
     heroDesc: 'a fluffy ginger tabby cat with big green eyes, white chest patch, wearing a tiny black headset, expressive eyebrows, realistic fur',
-    speaker: 'Anlatıcı (esprili erkek sesi)',
+    speaker: 'Anlatıcı (sıcak kadın sesi)',
     mainIdea: 'Bildirimleri gece boyu yanıtlayan bir kedi: "Yanıtlamak için artık uyanık kalmanıza gerek yok."', emotion: 'Gülümseme, merak, ardından rahatlama',
     beats: {
       hook: { visual: 'Gece 03:00, karanlık ev ofisi. Masadaki telefonda "47 yeni bildirim" ışığı yanıp söner. Arka planda sahibi koltukta horlayarak uyuyor. Pamuk bir gözünü açar.', characterAction: 'Pamuk esner, telefon ekranına doğru süzülerek yürür, pençesini ekrana koyar.', onScreen: '03:00 · 47 bildirim', dialogue: 'Saat gece üç. Mesajlar yağıyor. Ama bu evde bir kedi nöbette.' },

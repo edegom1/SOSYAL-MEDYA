@@ -16,7 +16,7 @@ _4E Yazılım · 30 sn · 9:16 · Komik & esprili · kaynak: demo şablon_
 - Kamera: Yakın çekim (CU), göz hizası · Yavaş dolly-in
 - Karakter: Pamuk esner, telefon ekranına doğru süzülerek yürür, pençesini ekrana koyar.
 - Ekran yazısı: 03:00 · 47 bildirim
-- Konuşma (Anlatıcı (esprili erkek sesi)): Saat gece üç. Mesajlar yağıyor. Ama bu evde bir kedi nöbette.
+- Konuşma (Anlatıcı (sıcak kadın sesi)): Saat gece üç. Mesajlar yağıyor. Ama bu evde bir kedi nöbette.
 - SFX: Dikkat çekici düşük whoosh, ortam sesi
 - Müzik: Sade giriş: tek ritim ve pad — Eğlenceli pizzicato, funk bas, cartoon vurmalılar
 - Geçiş: Whip-pan ve zoom-punch kesme
@@ -26,7 +26,7 @@ _4E Yazılım · 30 sn · 9:16 · Komik & esprili · kaynak: demo şablon_
 - Kamera: Ürün ekranı + karakter reaksiyonu · Yumuşak slider, ekrana odak geçişi
 - Karakter: Pamuk düğmeye basar, kuyruğunu şıklatır; sayaç sıfırlandıkça başını sallar ve kameraya göz kırpar.
 - Ekran yazısı: 47 → 0
-- Konuşma (Anlatıcı (esprili erkek sesi)): Pamuk bir düğmeye bastı. 4E Yazılım'ın yapay zekâsı mesajlara anında, markanızın dilinde yanıt veriyor.
+- Konuşma (Anlatıcı (sıcak kadın sesi)): Pamuk bir düğmeye bastı. 4E Yazılım'ın yapay zekâsı mesajlara anında, markanızın dilinde yanıt veriyor.
 - SFX: Arayüz tıkları, yumuşak whoosh
 - Müzik: Ana tema: tam enerji — Eğlenceli pizzicato, funk bas, cartoon vurmalılar
 - Geçiş: Whip-pan ve zoom-punch kesme
@@ -36,7 +36,7 @@ _4E Yazılım · 30 sn · 9:16 · Komik & esprili · kaynak: demo şablon_
 - Kamera: Sabit logo kartı · Hafif zoom-in
 - Karakter: Pamuk kameraya göz kırpar.
 - Ekran yazısı: Siz uyuyun, asistanınız nöbette.
-- Konuşma (Anlatıcı (esprili erkek sesi)): Siz uyuyun, asistanınız nöbette. 4E Yazılım'da ücretsiz demo alın.
+- Konuşma (Anlatıcı (sıcak kadın sesi)): Siz uyuyun, asistanınız nöbette. 4E Yazılım'da ücretsiz demo alın.
 - SFX: Logo sting, final vuruşu
 - Müzik: Final: temiz bitiş ve sönüş — Eğlenceli pizzicato, funk bas, cartoon vurmalılar
 - Geçiş: Siyaha sönüş
@@ -56,7 +56,7 @@ VISUAL STYLE (constant across all scenes): bright playful comedy commercial, sat
 SCENE & COMPOSITION: Gece 03:00, karanlık ev ofisi. Masadaki telefonda "47 yeni bildirim" ışığı yanıp söner. Arka planda sahibi koltukta horlayarak uyuyor. Pamuk bir gözünü açar.
 CAMERA: Yakın çekim (CU), göz hizası. Movement: Yavaş dolly-in. Keep the subject framed with safe margins for later titles.
 CHARACTER ACTION (0–10s of this scene): Pamuk esner, telefon ekranına doğru süzülerek yürür, pençesini ekrana koyar. Time it as: 3s setup, 5s main action, 2s settle into the end pose.
-VOICEOVER (natural Turkish, Anlatıcı (esprili erkek sesi), emotion: Eğlenceli ve şaşırtıcı, pace: hızlı). Off-screen narration: no character speaks on camera, no mouth movement; the voice is recorded separately and added in post:
+VOICEOVER (natural Turkish, Anlatıcı (sıcak kadın sesi), emotion: Eğlenceli ve şaşırtıcı, pace: hızlı). Off-screen narration: no character speaks on camera, no mouth movement; the voice is recorded separately and added in post:
 "Saat gece üç. Mesajlar yağıyor. Ama bu evde bir kedi nöbette."
 AUDIO: Dikkat çekici düşük whoosh, ortam sesi. Background music: Sade giriş: tek ritim ve pad — Eğlenceli pizzicato, funk bas, cartoon vurmalılar.
 ON-SCREEN TEXT: do NOT generate any text, subtitles, captions, logos or watermarks inside the video. Titles are added in post-production.
@@ -78,7 +78,7 @@ VISUAL STYLE (constant across all scenes): bright playful comedy commercial, sat
 SCENE & COMPOSITION: Telefon ekranında parlayan "Otomatik Yanıt" düğmesi. Pamuk pençesiyle düğmeye basar; bildirimler tek tek yeşil onay işaretine dönüşür, yapay zekâ nazik yanıtlar yazar. Sayaç 47'den 0'a iner. Arkada sahibi hâlâ huzurla uyuyor.
 CAMERA: Ürün ekranı + karakter reaksiyonu. Movement: Yumuşak slider, ekrana odak geçişi. Keep the subject framed with safe margins for later titles.
 CHARACTER ACTION (0–10s of this scene): Pamuk düğmeye basar, kuyruğunu şıklatır; sayaç sıfırlandıkça başını sallar ve kameraya göz kırpar. Time it as: 3s setup, 5s main action, 2s settle into the end pose.
-VOICEOVER (natural Turkish, Anlatıcı (esprili erkek sesi), emotion: Eğlenceli ve şaşırtıcı, pace: hızlı). Off-screen narration: no character speaks on camera, no mouth movement; the voice is recorded separately and added in post:
+VOICEOVER (natural Turkish, Anlatıcı (sıcak kadın sesi), emotion: Eğlenceli ve şaşırtıcı, pace: hızlı). Off-screen narration: no character speaks on camera, no mouth movement; the voice is recorded separately and added in post:
 "Pamuk bir düğmeye bastı. 4E Yazılım'ın yapay zekâsı mesajlara anında, markanızın dilinde yanıt veriyor."
 AUDIO: Arayüz tıkları, yumuşak whoosh. Background music: Ana tema: tam enerji — Eğlenceli pizzicato, funk bas, cartoon vurmalılar.
 ON-SCREEN TEXT: do NOT generate any text, subtitles, captions, logos or watermarks inside the video. Titles are added in post-production.
@@ -100,7 +100,7 @@ VISUAL STYLE (constant across all scenes): bright playful comedy commercial, sat
 SCENE & COMPOSITION: Marka renkleriyle temiz bir kapanış kartı; Pamuk'un silüeti 4E logosunun yanında kuyruğunu sallar.
 CAMERA: Sabit logo kartı. Movement: Hafif zoom-in. Keep the subject framed with safe margins for later titles.
 CHARACTER ACTION (0–10s of this scene): Pamuk kameraya göz kırpar. Time it as: 3s setup, 5s main action, 2s settle into the end pose.
-VOICEOVER (natural Turkish, Anlatıcı (esprili erkek sesi), emotion: Eğlenceli ve şaşırtıcı, pace: hızlı). Off-screen narration: no character speaks on camera, no mouth movement; the voice is recorded separately and added in post:
+VOICEOVER (natural Turkish, Anlatıcı (sıcak kadın sesi), emotion: Eğlenceli ve şaşırtıcı, pace: hızlı). Off-screen narration: no character speaks on camera, no mouth movement; the voice is recorded separately and added in post:
 "Siz uyuyun, asistanınız nöbette. 4E Yazılım'da ücretsiz demo alın."
 AUDIO: Logo sting, final vuruşu. Background music: Final: temiz bitiş ve sönüş — Eğlenceli pizzicato, funk bas, cartoon vurmalılar.
 ON-SCREEN TEXT: do NOT generate any text, subtitles, captions, logos or watermarks inside the video. Titles are added in post-production.
