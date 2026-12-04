@@ -268,12 +268,23 @@ def export(out=None):
 
 # ---------- kalıcılık / yedek ----------
 def backup(out=None):
-    src=conn(); d=Path(out) if out else HOME/"exports"/f"yedek_leads_{date.today().isoformat()}.db"; d.parent.mkdir(exist_ok=True, parents=True)
+    src=conn(); ic=src.execute('PRAGMA integrity_check').fetchone()[0]; print('SQLite bütünlük:',ic)
+    if ic!='ok': raise SystemExit('Bütünlük hatası')
+    d=Path(out) if out else HOME/"exports"/f"yedek_leads_{date.today().isoformat()}.db"; d.parent.mkdir(exist_ok=True, parents=True)
     dst=sqlite3.connect(d); src.backup(dst); dst.close(); print("Tutarlı SQLite yedeği:",d)
 def restore(f):
     if DB.exists() and conn().execute("SELECT COUNT(*) FROM leads").fetchone()[0]>0:
         bk=DB.with_name(f"leads.onceki_{date.today().isoformat()}.db"); shutil.copy2(DB,bk); print("Mevcut veri tabanı korundu:",bk)
     DB.parent.mkdir(parents=True,exist_ok=True); shutil.copy2(f,DB); conn(); print("Geri yüklendi:",DB)
+def deliver(ilce=None,sektor=None):
+    d=HOME/"exports"/f"teslim_{date.today().isoformat()}"; d.mkdir(parents=True,exist_ok=True)
+    backup(d/"leads_yedek.db"); export(d/"4E_Samsun_Musteri_Havuzu.xlsx")
+    if ilce and sektor: report(ilce,sektor,d/"pilot_raporu.md")
+    import csv
+    with open(d/"kredi_defteri.csv","w",newline="",encoding="utf-8-sig") as f:
+        w=csv.writer(f); cur=conn().execute("SELECT * FROM credit_ledger ORDER BY id"); w.writerow([x[0] for x in cur.description]); w.writerows(cur.fetchall())
+    (d/"GERI_YUKLEME.txt").write_text("Yeni oturumda leads_yedek.db dosyasını sohbete ekleyin ve 'yedeği geri yükle' deyin (leads.py restore). Bu dosyalar müşteri verisidir: Git'e/GitHub'a koymayın.",encoding="utf-8")
+    print("TESLİM PAKETİ:",d); [print(" -",p.name) for p in sorted(d.iterdir())]
 def credits():
     c=conn(); rs=c.execute("SELECT * FROM credit_ledger ORDER BY id").fetchall()
     for r in rs: print(f"#{r['id']} {r['ts']} {r['durum']:9} {r['model']} harcanan={r['harcanan']} ({r['kullanim_oncesi']}->{r['kullanim_sonrasi']}) {r['ilce']}/{r['sektor']} {r['request_id']} {r['not_'] or ''}")
@@ -301,12 +312,13 @@ if __name__=="__main__":
     ap=argparse.ArgumentParser(); sp=ap.add_subparsers(dest="cmd",required=True)
     for n in("credits","init","stats","recheck-list","coverage-init","coverage","rescore","batches"): sp.add_parser(n)
     sp.add_parser("add").add_argument("file"); sp.add_parser("backup").add_argument("--out"); sp.add_parser("restore").add_argument("file")
+    dv=sp.add_parser("deliver"); dv.add_argument("--ilce"); dv.add_argument("--sektor")
     rp=sp.add_parser("report"); rp.add_argument("ilce"); rp.add_argument("sektor"); rp.add_argument("--out"); sp.add_parser("export").add_argument("--out")
     sp.add_parser("list").add_argument("--top",type=int,default=50)
     cs=sp.add_parser("coverage-set"); [cs.add_argument(x) for x in("ilce","sektor","durum")]; cs.add_argument("--note")
     b=sp.add_parser("batch-log"); [b.add_argument("--"+x) for x in("ilce","sektor","saglayici","note")]; [b.add_argument("--"+x,type=float,default=0) for x in("kredi","usd","sure")]
     x=ap.parse_args()
-    {"backup":lambda:backup(x.out),"restore":lambda:restore(x.file),"credits":credits,"report":lambda:report(x.ilce,x.sektor,x.out),"init":lambda:(conn(),print("Hazır:",DB)),"add":lambda:add(x.file),"export":lambda:export(x.out),"stats":stats,"recheck-list":recheck,
+    {"deliver":lambda:deliver(x.ilce,x.sektor),"backup":lambda:backup(x.out),"restore":lambda:restore(x.file),"credits":credits,"report":lambda:report(x.ilce,x.sektor,x.out),"init":lambda:(conn(),print("Hazır:",DB)),"add":lambda:add(x.file),"export":lambda:export(x.out),"stats":stats,"recheck-list":recheck,
      "coverage-init":coverage_init,"coverage":coverage_report,"rescore":rescore,"batches":batches,
      "coverage-set":lambda:coverage_set(x.ilce,x.sektor,x.durum,x.note),"batch-log":lambda:batch_log(x),
      "list":lambda:[print(f"{r['puan']:>3} {r['potansiyel']:7} {r['firma_adi']} – {r['ilce']} – {r['hizmet_onerisi']}") for r in rows()[:x.top]]}[x.cmd]()

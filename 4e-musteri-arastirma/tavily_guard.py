@@ -21,8 +21,7 @@ BASE = os.environ.get("TAVILY_BASE_URL", "https://api.tavily.com").rstrip("/")
 def die(msg, code=2): print("DURDU:", msg, file=sys.stderr); sys.exit(code)
 
 def http(method, path, body=None, timeout=60):
-    key = os.environ.get("TAVILY_API_KEY")
-    if not key: die("TAVILY_API_KEY ortam değişkeni yok")
+    key = os.environ.get("TAVILY_API_KEY") or "proxy-tarafindan-eklenecek"   # gerçek anahtar proxy'de; yoksa /usage 401 verir ve dururuz
     if not (BASE.startswith("https://api.tavily.com") or BASE.startswith("http://127.0.0.1")): die("Güvenli olmayan TAVILY_BASE_URL (anahtar yönlendirilemez)")
     req = urllib.request.Request(BASE + path, method=method, data=json.dumps(body).encode() if body is not None else None,
                                  headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
@@ -34,13 +33,26 @@ def http(method, path, body=None, timeout=60):
         return e.code, d
     except urllib.error.URLError as e: die(f"Ağ hatası: {e.reason}")
 
+EXPECTED = {"account.plan_usage": (int, float), "account.plan_limit": (int, float), "account.paygo_usage": (int, float), "account.paygo_limit": (int, float), "key.usage": (int, float), "key.limit": (int, float)}
+def schema_report(j):
+    """Yanıtın yapısı: yalnızca anahtar adları ve tipler (sayısal olmayan değerler gösterilmez)."""
+    def walk(d, pre=""):
+        for k, v in d.items():
+            if isinstance(v, dict): yield from walk(v, pre + k + ".")
+            else: yield pre + k, v
+    found = dict(walk(j)); out = []
+    for k, v in sorted(found.items()):
+        out.append(f"  {k}: {type(v).__name__}" + (f" = {v}" if isinstance(v, (int, float)) or v is None else ""))
+    missing = [k for k in EXPECTED if k not in found]
+    return "\n".join(out), missing
+
 def read_usage():
     st, j = http("GET", "/usage")
     if st != 200: die(f"/usage okunamadı (HTTP {st}); güvenlik gereği istek gönderilmiyor")
     acc = j.get("account") or {}; key = j.get("key") or {}
     used = acc.get("plan_usage", key.get("usage"))
     if used is None: die("/usage yanıtında kullanım alanı bulunamadı; güvenlik gereği durdum. Yanıt anahtarları: " + ",".join(j.keys()))
-    return {"used": float(used), "plan_limit": acc.get("plan_limit"), "paygo_limit": acc.get("paygo_limit"), "paygo_usage": acc.get("paygo_usage"), "plan": acc.get("current_plan"), "raw_keys": list(j.keys())}
+    return {"key_used": key.get("usage"), "key_limit": key.get("limit"), "used": float(used), "plan_limit": acc.get("plan_limit"), "paygo_limit": acc.get("paygo_limit"), "paygo_usage": acc.get("paygo_usage"), "plan": acc.get("current_plan"), "raw_keys": list(j.keys())}
 
 def preflight(model="mini", conn=None):
     if model not in WORST: die("Pilotta yalnızca mini kullanılabilir")
@@ -48,11 +60,15 @@ def preflight(model="mini", conn=None):
     if u["plan_limit"] is None: die("plan_limit okunamadı; ücretsiz plan doğrulanamadı")
     if float(u["plan_limit"]) > ACCOUNT_CAP: die(f"plan_limit={u['plan_limit']} > {ACCOUNT_CAP}: ücretsiz plan değil, ücretli olabilir")
     if (u["paygo_limit"] or 0) > 0 or (u["paygo_usage"] or 0) > 0: die("Pay-as-you-go açık görünüyor; panelden kapatın")
+    if u["key_limit"] is not None:
+        if float(u["key_limit"]) > PILOT_BUDGET: die(f"Anahtar limiti {u['key_limit']} > {PILOT_BUDGET}; panelde ≤{PILOT_BUDGET} yapın")
+        if float(u["key_used"] or 0) + w > float(u["key_limit"]): die("Anahtar limiti dolmak üzere; durdum")
+    else: print("UYARI: anahtar başına kullanım limiti /usage yanıtında yok; yalnızca yerel pilot bütçesi (400) koruyor.", file=sys.stderr)
     if u["used"] + w + RESERVE > ACCOUNT_CAP: die(f"Ücretsiz kredi korunuyor: kullanım {u['used']} + en kötü {w} + rezerv {RESERVE} > {ACCOUNT_CAP}")
     c = conn or leads.conn()
     spent = c.execute("SELECT COALESCE(SUM(harcanan),0) FROM credit_ledger").fetchone()[0]
     if spent + w > PILOT_BUDGET: die(f"Pilot bütçesi: harcanan {spent} + en kötü {w} > {PILOT_BUDGET}")
-    if c.execute("SELECT COUNT(*) FROM credit_ledger WHERE durum='beklemede'").fetchone()[0]: die("Sonucu bilinmeyen 'beklemede' istek var; önce `status REQUEST_ID` ile çözün")
+    if c.execute("SELECT COUNT(*) FROM credit_ledger WHERE durum IN ('beklemede','maliyet-belirsiz')").fetchone()[0]: die("Sonucu veya maliyeti belirsiz istek var; `status REQUEST_ID` ile çözün ya da `ack REQUEST_ID --harcanan N` ile onaylayın")
     return u, spent
 
 def usage_after(before):
@@ -83,9 +99,11 @@ def finish(c, rid, before, t0, a):
     status = task.get("status", "beklemede")
     if status not in ("completed", "failed"): print("Zaman aşımı: görev hâlâ sürüyor; 'beklemede' kaldı. Sonra: status", rid); return
     after = usage_after(before); spent = round(after - before, 2)
+    uncertain = spent <= 0 or spent > WORST["mini"]
     raw = leads.HOME / "raw"; raw.mkdir(parents=True, exist_ok=True)
     f = raw / f"{datetime.now():%Y%m%d_%H%M%S}_{(a.ilce or 'x')}_{rid}.json"; f.write_text(json.dumps(task, ensure_ascii=False, indent=2), encoding="utf-8")
-    c.execute("UPDATE credit_ledger SET durum=?,kullanim_sonrasi=?,harcanan=?,sure_sn=?,not_=? WHERE request_id=?", ("tamam" if status == "completed" else "başarısız", after, spent, round(time.time() - t0, 1), "fark 0: /usage gecikmesi olabilir" if spent == 0 else "", rid)); c.commit()
+    c.execute("UPDATE credit_ledger SET durum=?,kullanim_sonrasi=?,harcanan=?,sure_sn=?,not_=? WHERE request_id=?", ("maliyet-belirsiz" if uncertain else ("tamam" if status == "completed" else "başarısız"), after, spent, round(time.time() - t0, 1), f"maliyet belirsiz (fark={spent}); yeni istek engellendi" if uncertain else "", rid)); c.commit()
+    if uncertain: print(f"UYARI: maliyet belirsiz (fark={spent}). Yeni istekler engellendi; panelden doğrulayıp `ack {rid} --harcanan N` çalıştırın.", file=sys.stderr)
     print(f"{status.upper()} | GERÇEKLEŞEN KREDİ: {spent} | kalan ücretsiz ≈ {ACCOUNT_CAP - after} | ham sonuç: {f}")
 
 def status_cmd(a):
@@ -93,9 +111,20 @@ def status_cmd(a):
     if not row: die("Bu request_id kayıtlarda yok")
     a.ilce, a.sektor = row["ilce"], row["sektor"]; finish(c, a.request_id, row["kullanim_oncesi"], time.time(), a)
 
+def ack(a):
+    c = leads.conn(); c.execute("UPDATE credit_ledger SET durum='tamam', harcanan=?, not_=COALESCE(not_,'')||' | elle onaylandı' WHERE request_id=?", (a.harcanan, a.request_id)); c.commit(); print("Onaylandı")
+
+def usage_schema(a):
+    j = http("GET", "/usage")[1]; st = http("GET", "/usage")[0]
+    txt, missing = schema_report(j); print(f"HTTP {st}\nYanıt alanları:\n{txt}\nBEKLENEN ama EKSİK: {missing or 'yok'}")
+    r = [read_usage()["used"] for _ in range(3) if not time.sleep(3)]
+    print(f"3 ardışık /usage okuması: {r} -> /usage kredi tüketmiyor: {'EVET' if len(set(r)) == 1 else 'HAYIR/BELİRSİZ'}")
+    crit = [k for k in ("account.plan_usage", "account.plan_limit") if k in missing]
+    if crit: die(f"Kritik alanlar eksik {crit}: araştırma BAŞLATILMAZ")
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); sp = ap.add_subparsers(dest="cmd", required=True)
-    sp.add_parser("preflight")
+    sp.add_parser("preflight"); sp.add_parser("usage-schema"); k = sp.add_parser("ack"); k.add_argument("request_id"); k.add_argument("--harcanan", type=float, required=True)
     r = sp.add_parser("run"); r.add_argument("--ilce", required=True); r.add_argument("--sektor", required=True)
     g = r.add_mutually_exclusive_group(required=True); g.add_argument("--query"); g.add_argument("--query-file")
     r.add_argument("--dry-run", action="store_true")
@@ -103,5 +132,7 @@ if __name__ == "__main__":
     s = sp.add_parser("status"); s.add_argument("request_id"); s.add_argument("--timeout", type=int, default=300); s.add_argument("--poll", type=int, default=15)
     a = ap.parse_args()
     if a.cmd == "preflight": u, sp_ = preflight(); print("Ön kontrol tamam:", u, "pilot harcanan:", sp_)
+    elif a.cmd == "usage-schema": usage_schema(a)
+    elif a.cmd == "ack": ack(a)
     elif a.cmd == "run": run(a)
     else: status_cmd(a)
