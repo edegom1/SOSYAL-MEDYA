@@ -254,6 +254,73 @@ function cache_clear(): int
     return $n;
 }
 
+/* ---------- YouTube: kanalın son videoları (sunucu tarafında çekilir, önbelleğe alınır) ---------- */
+
+function youtube_http(string $url): ?string
+{
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_TIMEOUT => 6, CURLOPT_CONNECTTIMEOUT => 4,
+            CURLOPT_USERAGENT => 'Mozilla/5.0 (compatible; 4EYazilimBot/1.0)', CURLOPT_HTTPHEADER => ['Accept-Language: tr-TR,tr;q=0.9'], CURLOPT_COOKIE => 'CONSENT=YES+1; SOCS=CAI']);
+        $r = curl_exec($ch); $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+        return ($r !== false && $code === 200) ? (string) $r : null;
+    }
+    $r = @file_get_contents($url, false, stream_context_create(['http' => ['timeout' => 6, 'user_agent' => 'Mozilla/5.0 (compatible; 4EYazilimBot/1.0)']]));
+    return $r === false ? null : $r;
+}
+
+/** RSS metninden [['id'=>, 'title'=>, 'date'=>], ...] çıkarır. */
+function youtube_parse_feed(string $xml, int $limit = 6): array
+{
+    $out = [];
+    $prev = libxml_use_internal_errors(true);
+    $x = simplexml_load_string($xml);
+    libxml_use_internal_errors($prev);
+    if (!$x) return [];
+    $ns = $x->getNamespaces(true);
+    foreach ($x->entry as $en) {
+        $yt = isset($ns['yt']) ? $en->children($ns['yt']) : null;
+        $id = $yt ? (string) $yt->videoId : '';
+        if (!preg_match('~^[A-Za-z0-9_-]{11}$~', $id)) continue;
+        $out[] = ['id' => $id, 'title' => trim((string) $en->title), 'date' => substr((string) $en->published, 0, 10)];
+        if (count($out) >= $limit) break;
+    }
+    return $out;
+}
+
+/**
+ * https://www.youtube.com/@kullaniciadi adresinden son videoları döndürür. Başarısızlıkta [] verir (sayfa yine çalışır).
+ * Sonuç storage/cache/yt-*.json içinde 6 saat (başarısızlıkta 20 dk) saklanır.
+ */
+function youtube_latest(string $channelUrl, int $limit = 6): array
+{
+    if (!preg_match('~^https?://(?:www\.|m\.)?youtube\.com/(@[A-Za-z0-9._-]+|channel/UC[A-Za-z0-9_-]{22})/?~', trim($channelUrl), $m)) return [];
+    $key = $m[1];
+    $dir = cfg('cache_dir');
+    $f = $dir . '/yt-' . sha1($key) . '.json';
+    if (is_file($f)) {
+        $c = json_decode((string) file_get_contents($f), true);
+        if (is_array($c) && ($c['t'] ?? 0) > time() - (empty($c['videos']) ? 1200 : 21600)) {
+            if (empty($c['videos'])) $GLOBALS['no_page_cache'] = true;
+            return array_slice($c['videos'], 0, $limit);
+        }
+    }
+    $videos = [];
+    $cid = str_starts_with($key, 'channel/') ? substr($key, 8) : '';
+    if (!$cid) {
+        $html = youtube_http('https://www.youtube.com/' . $key);
+        if ($html && (preg_match('~"(?:channelId|externalId)":"(UC[A-Za-z0-9_-]{22})"~', $html, $mm) || preg_match('~youtube\.com/channel/(UC[A-Za-z0-9_-]{22})~', $html, $mm))) $cid = $mm[1];
+    }
+    if ($cid) {
+        $xml = youtube_http('https://www.youtube.com/feeds/videos.xml?channel_id=' . $cid);
+        if ($xml) $videos = youtube_parse_feed($xml, 12);
+    }
+    if (!is_dir($dir)) @mkdir($dir, 0775, true);
+    @file_put_contents($f, json_encode(['t' => time(), 'videos' => $videos], JSON_UNESCAPED_UNICODE), LOCK_EX);
+    if (!$videos) $GLOBALS['no_page_cache'] = true;
+    return array_slice($videos, 0, $limit);
+}
+
 /* ---------- hızlı indeksleme: IndexNow (Bing, Yandex, Seznam, Naver) ---------- */
 
 function indexnow_key(): string

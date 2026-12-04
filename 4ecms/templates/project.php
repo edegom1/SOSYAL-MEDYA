@@ -7,6 +7,7 @@ $ratio = in_array($d['game_ratio'] ?? '', ['16/9', '9/16', '4/3', '1/1'], true) 
 $apkRel = '/indir/' . basename((string) $page['path']) . '.apk'; $apkFile = dirname(__DIR__) . $apkRel;
 $apk = is_file($apkFile) ? ['url' => $apkRel, 'size' => number_format(filesize($apkFile) / 1048576, 1, ',', '.') . ' MB'] : null;
 $pwa = $game && str_starts_with((string) $game, '/oyunlar/') && is_file(dirname(__DIR__) . dirname((string) $game) . '/manifest.webmanifest');
+$ytUrl = trim((string) ($d['youtube'] ?? '')); $ytVideos = $ytUrl ? youtube_latest($ytUrl, 6) : [];
 $features = list_lines($d['features'] ?? []); $tech = list_lines($d['tech'] ?? []);
 $others = array_values(array_filter(contents('project'), fn($p) => $p['id'] != $page['id']));
 $toc = []; $body = add_heading_ids($page['body'], $toc);
@@ -40,6 +41,24 @@ partial('page-hero', ['seo' => $seo, 'title' => $page['title'], 'eyebrow' => $d[
         <p>App Store gerekmez. Oyunu Safari ile açıp ana ekranınıza uygulama gibi ekleyebilirsiniz.</p>
         <ol><li>Aşağıdaki düğmeyle oyunu <strong>Safari</strong>'de açın.</li><li>Alttaki <strong>Paylaş</strong> (□↑) simgesine dokunun.</li><li><strong>Ana Ekrana Ekle</strong> seçeneğini seçin ve <strong>Ekle</strong>'ye basın.</li></ol>
         <a href="<?= e($game) ?>" class="btn btn-primary" rel="nofollow">🍎 iOS için tarayıcıda aç</a>
+      </div>
+      <?php endif; ?>
+      <?php if ($ytUrl): ?>
+      <div class="yt-box rv" id="videolar">
+        <div class="yt-head"><h2><?= e($page['title']) ?> — YouTube'dan son paylaşımlar</h2><a href="<?= e($ytUrl) ?>" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">Kanala git <?= icon('arrow') ?></a></div>
+        <?php if ($ytVideos): ?>
+        <div class="yt-grid">
+          <?php foreach ($ytVideos as $v): ?>
+          <button type="button" class="yt-card" data-yt="<?= e($v['id']) ?>" aria-label="<?= e($v['title']) ?> videosunu oynat">
+            <img src="https://i.ytimg.com/vi/<?= e($v['id']) ?>/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+            <span class="yt-play" aria-hidden="true">▶</span>
+            <span class="yt-title"><?= e($v['title']) ?></span>
+          </button>
+          <?php endforeach; ?>
+        </div>
+        <?php else: ?>
+        <p class="muted-small">Videolar şu anda yüklenemedi. <a href="<?= e($ytUrl) ?>" target="_blank" rel="noopener" class="more">YouTube kanalını aç</a></p>
+        <?php endif; ?>
       </div>
       <?php endif; ?>
       <article class="prose rv"><?= $body ?></article>

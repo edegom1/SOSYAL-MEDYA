@@ -23,6 +23,7 @@ function db(): PDO
     data_migrate_v4($pdo);
     data_migrate_v5($pdo);
     data_migrate_v6($pdo);
+    data_migrate_v7($pdo);
     return $pdo;
 }
 
@@ -199,6 +200,22 @@ function data_migrate_v6(PDO $pdo): void
         $pdo->prepare('UPDATE contents SET data = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')->execute([json_encode($d, JSON_UNESCAPED_UNICODE), $huma['id']]);
     }
     $pdo->prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('data_version', '6')")->execute();
+    setting('__reset');
+    if (function_exists('cache_clear')) cache_clear();
+}
+
+/** v7 (Aralık 2026): KurgumTV ve 4EMUSIC proje sayfalarında YouTube kanallarından son videolar. */
+function data_migrate_v7(PDO $pdo): void
+{
+    $v = (int) ($pdo->query("SELECT value FROM settings WHERE key = 'data_version'")->fetchColumn() ?: 1);
+    if ($v < 6 || $v >= 7) return;
+    foreach (['/projeler/kurgumtv' => 'https://www.youtube.com/@KurgumTV', '/projeler/4emusic' => 'https://www.youtube.com/@4emusicTr'] as $path => $yt) {
+        $c = content_by_path($path, false);
+        if (!$c || !empty($c['data']['youtube'])) continue;
+        $d = $c['data']; $d['youtube'] = $yt;
+        $pdo->prepare('UPDATE contents SET data = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')->execute([json_encode($d, JSON_UNESCAPED_UNICODE), $c['id']]);
+    }
+    $pdo->prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('data_version', '7')")->execute();
     setting('__reset');
     if (function_exists('cache_clear')) cache_clear();
 }

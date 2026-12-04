@@ -84,6 +84,7 @@ function content_types(): array
                 'features' => ['type' => 'list', 'label' => 'Özellikler'],
                 'tech'     => ['type' => 'list', 'label' => 'Teknolojiler'],
                 'link'     => ['type' => 'text', 'label' => 'Canlı bağlantı / mağaza linki'],
+                'youtube'  => ['type' => 'text', 'label' => 'YouTube kanal adresi (ör. https://www.youtube.com/@KurgumTV) — son videolar otomatik gösterilir'],
                 'game'     => ['type' => 'game', 'label' => 'Oynanabilir oyun (HTML5 / WebGL .zip veya tek .html dosyası)'],
                 'game_url' => ['type' => 'text', 'label' => 'veya oyunun harici adresi (itch.io, kendi sunucunuz…) — yukarıdaki yüklenen oyun önceliklidir'],
                 'game_ratio' => ['type' => 'select', 'label' => 'Oyun ekranı oranı', 'options' => ['16/9' => 'Yatay 16:9', '9/16' => 'Dikey 9:16 (telefon)', '4/3' => '4:3', '1/1' => 'Kare']],

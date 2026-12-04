@@ -43,7 +43,7 @@ function front_dispatch(string $path): void
     }
 
     $html = render_page($c);
-    if ($cacheable && $c['status'] === 'published') cache_put($path, $html);
+    if ($cacheable && $c['status'] === 'published' && empty($GLOBALS['no_page_cache'])) cache_put($path, $html);
     echo $html;
 }
 
