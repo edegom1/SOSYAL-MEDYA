@@ -421,7 +421,7 @@ HTML,
 /* ================================================================ SOSYAL MEDYA */
 [
     'type' => 'service', 'title' => 'Sosyal Medya Yönetimi', 'slug' => 'sosyal-medya-yonetimi',
-    'summary' => '4E Ajans ile Instagram ve TikTok için içerik planı, Reels videoları, gönderi tasarımları ve düzenli raporlama.',
+    'summary' => '4E Yazılım ile Instagram ve TikTok için içerik planı, Reels videoları, gönderi tasarımları ve düzenli raporlama.',
     'meta_title' => 'Sosyal Medya Yönetimi Samsun | Instagram ve Reels',
     'meta_description' => 'Samsun sosyal medya yönetimi: Instagram ve TikTok içerik planı, Reels video üretimi, gönderi ve hikâye tasarımları, aylık raporlama. Teklif alın.',
     'focus_keyword' => 'sosyal medya yönetimi samsun',
@@ -436,7 +436,7 @@ HTML,
         ],
     ],
     'body' => <<<'HTML'
-<p>Instagram ve TikTok, özellikle yerel işletmeler için müşteriyle en sık temas edilen yerler haline geldi. Ancak düzenli, kaliteli ve markaya uygun içerik üretmek; işletmesini yöneten biri için ciddi zaman ister. <strong>4E Ajans</strong> olarak sosyal medya hesaplarınızı plandan rapora kadar yönetiyoruz.</p>
+<p>Instagram ve TikTok, özellikle yerel işletmeler için müşteriyle en sık temas edilen yerler haline geldi. Ancak düzenli, kaliteli ve markaya uygun içerik üretmek; işletmesini yöneten biri için ciddi zaman ister. <strong>4E Yazılım</strong> olarak sosyal medya hesaplarınızı plandan rapora kadar yönetiyoruz.</p>
 
 <h2>Neden yalnızca "paylaşım yapmak" yetmez?</h2>
 <p>Rastgele paylaşılan içerikler genellikle doğru kitleye ulaşmaz. Etkili bir sosyal medya yönetimi; kime konuştuğunuzu, ne anlatmak istediğinizi ve takipçinin bir sonraki adımda ne yapmasını beklediğinizi (aramak, mesaj atmak, randevu almak) baştan netleştirmekle başlar.</p>

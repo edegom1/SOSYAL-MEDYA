@@ -24,7 +24,7 @@ return [
     // --- Bakım
     $pk('Bakım', 'bakim', 'Siteniz/uygulamanız güvende ve güncel kalsın.', ['Aylık güncelleme', 'Haftalık yedek', 'Güvenlik izleme', 'Ayda 2 saat küçük değişiklik'], ['Sosyal medya yönetimi'], 'Aylık'),
     $pk('Bakım Pro', 'bakim', 'Sürekli gelişen projeler için öncelikli destek.', ['Bakım paketindeki her şey', 'Ayda 6 saat geliştirme', 'Öncelikli (aynı gün) destek', 'Aylık performans ve SEO raporu'], [], 'Aylık', true),
-    $pk('4E Ajans', 'bakim', 'Bakım + sosyal medya: ürününüzü büyütelim.', ['Bakım Pro dahil', 'Aylık Reels / TikTok videoları', 'Gönderi ve hikâye tasarımları', 'İçerik takvimi', 'Aylık büyüme raporu'], [], 'Aylık'),
+    $pk('4E Yazılım', 'bakim', 'Bakım + sosyal medya: ürününüzü büyütelim.', ['Bakım Pro dahil', 'Aylık Reels / TikTok videoları', 'Gönderi ve hikâye tasarımları', 'İçerik takvimi', 'Aylık büyüme raporu'], [], 'Aylık'),
 
     // --- SSS
     $fq('Bir web sitesi kaç günde hazır olur?', 'Tek sayfalık tanıtım siteleri genellikle 1–2 haftada, kurumsal siteler 2–4 haftada, e-ticaret siteleri 4–6 haftada yayına alınır. Süre, içeriklerin (metin ve görseller) bize ulaşma hızına da bağlıdır.'),
@@ -36,5 +36,5 @@ return [
     $fq('Siteniz Google\'da çıkacak mı?', 'Sitelerimizi arama motorlarına uygun altyapıyla kuruyor, yayından sonra Google Search Console kaydını yapıp site haritasını gönderiyoruz. Belirli bir sıralamayı kimse garanti edemez; ancak doğru altyapı ve içerikle görünürlüğünüz zamanla artar.', 'Teknik'),
     $fq('Sadece Samsun\'a mı hizmet veriyorsunuz?', 'Merkezimiz Samsun\'da; Samsun içindeki işletmelerle yüz yüze görüşebiliyoruz. Uzaktan çalışma düzenimizle Türkiye\'nin her yerine hizmet veriyoruz.'),
     $fq('Sonradan değişiklik yapabilir miyim?', 'Her pakette belirtilen sayıda revizyon turu vardır. Yayından sonraki ilk dönemde hata düzeltmeleri ücretsizdir; yeni özellikler bakım paketleriyle ya da ayrı teklifle yapılır.'),
-    $fq('Sosyal medya hizmeti de veriyor musunuz?', '4E Ajans olarak Reels/TikTok videoları, gönderi tasarımları ve içerik takvimi hazırlıyoruz. Çalışmalarımızı Instagram\'da @4eyazilim hesabımızda görebilirsiniz.'),
+    $fq('Sosyal medya hizmeti de veriyor musunuz?', '4E Yazılım olarak Reels/TikTok videoları, gönderi tasarımları ve içerik takvimi hazırlıyoruz. Çalışmalarımızı Instagram\'da @4eyazilim hesabımızda görebilirsiniz.'),
 ];

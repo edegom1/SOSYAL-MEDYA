@@ -227,7 +227,7 @@ function data_migrate_v7(PDO $pdo): void
 }
 
 /**
- * v8 (Aralık 2026): Issız Ada oyunu eklenir; Instagram kullanıcı adı "4eajans" ise "4eyazilim" olur.
+ * v8 (Aralık 2026): Issız Ada oyunu eklenir; Instagram kullanıcı adı "4eajans" ise "4eyazilim", marka adı "4E Ajans" ise "4E Yazılım" olur.
  * Oyun dosyaları /oyunlar/issiz-ada/ klasörüne (index.html ile) yüklenince sayfada otomatik oynanır.
  */
 function data_migrate_v8(PDO $pdo): void
@@ -235,6 +235,10 @@ function data_migrate_v8(PDO $pdo): void
     $v = (int) ($pdo->query("SELECT value FROM settings WHERE key = 'data_version'")->fetchColumn() ?: 1);
     if ($v < 7 || $v >= 8) return;
     $pdo->prepare("UPDATE settings SET value = '4eyazilim' WHERE key = 'instagram' AND lower(replace(value, '@', '')) = '4eajans'")->execute();
+    // marka adı "4E Ajans" -> "4E Yazılım" (başlık, gövde, özet, SEO alanları, veriler, menü ve ayarlar)
+    $pdo->exec("UPDATE contents SET title = REPLACE(title, '4E Ajans', '4E Yazılım'), body = REPLACE(body, '4E Ajans', '4E Yazılım'), summary = REPLACE(summary, '4E Ajans', '4E Yazılım'), meta_title = REPLACE(meta_title, '4E Ajans', '4E Yazılım'), meta_description = REPLACE(meta_description, '4E Ajans', '4E Yazılım'), data = REPLACE(data, '4E Ajans', '4E Yazılım') WHERE title LIKE '%4E Ajans%' OR body LIKE '%4E Ajans%' OR summary LIKE '%4E Ajans%' OR meta_title LIKE '%4E Ajans%' OR meta_description LIKE '%4E Ajans%' OR data LIKE '%4E Ajans%'");
+    $pdo->exec("UPDATE settings SET value = REPLACE(value, '4E Ajans', '4E Yazılım') WHERE value LIKE '%4E Ajans%'");
+    try { $pdo->exec("UPDATE menu_items SET label = REPLACE(label, '4E Ajans', '4E Yazılım') WHERE label LIKE '%4E Ajans%'"); } catch (Throwable $e) {}
     // metinlerdeki eski kullanıcı adı (gövde, özet, SEO alanları, proje verileri)
     $pdo->exec("UPDATE contents SET body = REPLACE(body, '4eajans', '4eyazilim'), summary = REPLACE(summary, '4eajans', '4eyazilim'), meta_description = REPLACE(meta_description, '4eajans', '4eyazilim'), data = REPLACE(data, '4eajans', '4eyazilim') WHERE body LIKE '%4eajans%' OR summary LIKE '%4eajans%' OR meta_description LIKE '%4eajans%' OR data LIKE '%4eajans%'");
     if (!content_by_path('/projeler/issiz-ada', false)) {
