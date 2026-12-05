@@ -26,6 +26,7 @@ function db(): PDO
     data_migrate_v6($pdo);
     data_migrate_v7($pdo);
     data_migrate_v8($pdo);
+    data_migrate_v9($pdo);
     return $pdo;
 }
 
@@ -248,6 +249,21 @@ function data_migrate_v8(PDO $pdo): void
         foreach ($new as $item) { $item['sort'] = ++$maxSort; seed_insert_items($pdo, [$item], null); }
     }
     $pdo->prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('data_version', '8')")->execute();
+    setting('__reset');
+    if (function_exists('cache_clear')) cache_clear();
+}
+
+/** v9: Issız Ada oyunu yayında (tarayıcıda oynanır, APK + iOS PWA) → durum "Aktif". */
+function data_migrate_v9(PDO $pdo): void
+{
+    $v = (int) ($pdo->query("SELECT value FROM settings WHERE key = 'data_version'")->fetchColumn() ?: 1);
+    if ($v < 8 || $v >= 9) return;
+    $c = content_by_path('/projeler/issiz-ada', false);
+    if ($c) {
+        $d = $c['data']; $d['status'] = 'active';
+        $pdo->prepare('UPDATE contents SET data = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')->execute([json_encode($d, JSON_UNESCAPED_UNICODE), $c['id']]);
+    }
+    $pdo->prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('data_version', '9')")->execute();
     setting('__reset');
     if (function_exists('cache_clear')) cache_clear();
 }

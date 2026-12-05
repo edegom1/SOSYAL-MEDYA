@@ -7,7 +7,7 @@ return [
     'meta_title' => 'Issız Ada — Tarayıcıda Oynanan Hayatta Kalma ve Keşif Oyunu',
     'meta_description' => 'Issız Ada: 2D hayatta kalma ve keşif oyunu. Altı ada, mağaralar, alet üretimi, tekneyle seyahat ve keşif hikâyeleri. Tarayıcıda hemen oynayın.',
     'focus_keyword' => 'hayatta kalma oyunu',
-    'data' => ['category' => 'game', 'tag' => 'Hayatta Kalma & Keşif Oyunu', 'status' => 'dev', 'art' => 'a-huma', 'mono' => "ISSIZ\nADA", 'featured' => true,
+    'data' => ['category' => 'game', 'tag' => 'Hayatta Kalma & Keşif Oyunu', 'status' => 'active', 'art' => 'a-huma', 'mono' => "ISSIZ\nADA", 'featured' => true,
         'game_ratio' => '16/9',
         'features' => [
             'Altı farklı ada: Kazazede Ana Adası, Sülfür Kayalıkları, Sisli Enkaz, Buzul Resifi, Mercan Koyu ve Eski Fener Adası',
