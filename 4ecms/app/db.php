@@ -235,6 +235,8 @@ function data_migrate_v8(PDO $pdo): void
     $v = (int) ($pdo->query("SELECT value FROM settings WHERE key = 'data_version'")->fetchColumn() ?: 1);
     if ($v < 7 || $v >= 8) return;
     $pdo->prepare("UPDATE settings SET value = '4eyazilim' WHERE key = 'instagram' AND lower(replace(value, '@', '')) = '4eajans'")->execute();
+    // metinlerdeki eski kullanıcı adı (gövde, özet, SEO alanları, proje verileri)
+    $pdo->exec("UPDATE contents SET body = REPLACE(body, '4eajans', '4eyazilim'), summary = REPLACE(summary, '4eajans', '4eyazilim'), meta_description = REPLACE(meta_description, '4eajans', '4eyazilim'), data = REPLACE(data, '4eajans', '4eyazilim') WHERE body LIKE '%4eajans%' OR summary LIKE '%4eajans%' OR meta_description LIKE '%4eajans%' OR data LIKE '%4eajans%'");
     if (!content_by_path('/projeler/issiz-ada', false)) {
         require_once __DIR__ . '/seed.php';
         $new = require __DIR__ . '/seed-data/projects-v8.php';

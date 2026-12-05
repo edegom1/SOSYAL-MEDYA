@@ -36,5 +36,5 @@ return [
     $fq('Siteniz Google\'da çıkacak mı?', 'Sitelerimizi arama motorlarına uygun altyapıyla kuruyor, yayından sonra Google Search Console kaydını yapıp site haritasını gönderiyoruz. Belirli bir sıralamayı kimse garanti edemez; ancak doğru altyapı ve içerikle görünürlüğünüz zamanla artar.', 'Teknik'),
     $fq('Sadece Samsun\'a mı hizmet veriyorsunuz?', 'Merkezimiz Samsun\'da; Samsun içindeki işletmelerle yüz yüze görüşebiliyoruz. Uzaktan çalışma düzenimizle Türkiye\'nin her yerine hizmet veriyoruz.'),
     $fq('Sonradan değişiklik yapabilir miyim?', 'Her pakette belirtilen sayıda revizyon turu vardır. Yayından sonraki ilk dönemde hata düzeltmeleri ücretsizdir; yeni özellikler bakım paketleriyle ya da ayrı teklifle yapılır.'),
-    $fq('Sosyal medya hizmeti de veriyor musunuz?', '4E Ajans olarak Reels/TikTok videoları, gönderi tasarımları ve içerik takvimi hazırlıyoruz. Çalışmalarımızı Instagram\'da @4eajans hesabımızda görebilirsiniz.'),
+    $fq('Sosyal medya hizmeti de veriyor musunuz?', '4E Ajans olarak Reels/TikTok videoları, gönderi tasarımları ve içerik takvimi hazırlıyoruz. Çalışmalarımızı Instagram\'da @4eyazilim hesabımızda görebilirsiniz.'),
 ];

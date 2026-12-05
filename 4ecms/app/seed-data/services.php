@@ -455,7 +455,7 @@ HTML,
 <p>Sosyal medyadan gelen ziyaretçiyi doğru bir sayfaya yönlendirmek, ilgiyi müşteriye dönüştürmenin anahtarıdır. <a href="/hizmetler/web-sitesi-tasarimi">Web sitesi</a> ve sosyal medya çalışmalarını aynı ekipte yürütmemiz bu bütünlüğü kolaylaştırır.</p>
 
 <h2>Ölçüm ve raporlama</h2>
-<p>Her ay erişim, etkileşim, profil ziyareti, web sitesi tıklaması ve mesaj sayılarını içeren sade bir rapor sunuyor; neyin işe yaradığına göre bir sonraki ayın planını güncelliyoruz. Takipçi satın almak gibi sahte büyüme yöntemlerini kullanmıyoruz. Çalışmalarımızı Instagram'da <a href="https://www.instagram.com/4eajans/" target="_blank" rel="noopener">@4eajans</a> hesabımızdan takip edebilirsiniz.</p>
+<p>Her ay erişim, etkileşim, profil ziyareti, web sitesi tıklaması ve mesaj sayılarını içeren sade bir rapor sunuyor; neyin işe yaradığına göre bir sonraki ayın planını güncelliyoruz. Takipçi satın almak gibi sahte büyüme yöntemlerini kullanmıyoruz. Çalışmalarımızı Instagram'da <a href="https://www.instagram.com/4eyazilim/" target="_blank" rel="noopener">@4eyazilim</a> hesabımızdan takip edebilirsiniz.</p>
 HTML,
     'children' => [
         [

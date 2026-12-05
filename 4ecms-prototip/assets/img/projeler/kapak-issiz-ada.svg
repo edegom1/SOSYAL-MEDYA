@@ -1,0 +1,42 @@
+<svg preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Issız Ada hayatta kalma ve keşif oyunu">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06122e"/><stop offset=".5" stop-color="#0c3a6b"/><stop offset="1" stop-color="#0e7490"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e7490"/><stop offset="1" stop-color="#082f49"/></linearGradient>
+<radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fef3c7" stop-opacity=".95"/><stop offset=".35" stop-color="#38bdf8" stop-opacity=".35"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+<linearGradient id="beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fef08a" stop-opacity=".75"/><stop offset="1" stop-color="#fef08a" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="640" height="400" fill="url(#sky)"/>
+<circle cx="320" cy="215" r="210" fill="url(#sun)"/>
+<g fill="#fff"><circle cx="60" cy="46" r="1.6"/><circle cx="140" cy="100" r="1.2"/><circle cx="240" cy="36" r="1.8"/><circle cx="430" cy="58" r="1.4"/><circle cx="530" cy="28" r="1.8"/><circle cx="596" cy="112" r="1.3"/><circle cx="90" cy="170" r="1.2"/><circle cx="578" cy="190" r="1.5"/></g>
+<rect y="236" width="640" height="164" fill="url(#sea)"/>
+<g stroke="#7dd3fc" stroke-opacity=".28" stroke-width="2" fill="none" stroke-linecap="round"><path d="M30 270h70M150 292h90M420 268h80M520 300h90M60 330h110M300 345h120M470 350h100"/></g>
+<!-- fener ışığı -->
+<path d="M470 150L640 100V190z" fill="url(#beam)"/>
+<!-- uzak ada -->
+<path d="M0 236c40-22 90-30 130-12 20 8 40 8 60 12z" fill="#0b2a4a"/>
+<!-- ana ada -->
+<g>
+<path d="M150 262c40-34 110-52 180-48 60 3 110 14 150 30 20 8 36 14 52 18-60 22-150 30-230 28-70-2-120-8-152-28z" fill="#e3b778"/>
+<path d="M190 250c50-40 120-58 190-52 50 4 90 16 120 34-60-12-120-14-190-8-50 4-90 14-120 26z" fill="#6aa84f"/>
+<path d="M150 262c32 20 82 26 152 28 80 2 170-6 230-28-60 14-150 20-230 18-60-1-110-6-152-18z" fill="#b8905a"/>
+</g>
+<!-- palmiye -->
+<g stroke="#4a2f17" stroke-width="5" stroke-linecap="round" fill="none"><path d="M236 252c6-30 4-52-6-76"/><path d="M290 244c-4-26 0-44 8-62"/></g>
+<g fill="#2f7d32"><path d="M230 176c-26-4-44 6-58 20 22-8 40-8 58-4zM230 176c24-12 44-10 60 4-22-4-40-2-60 2zM230 176c-10-20-6-34 4-44 2 18 2 30-4 44z"/>
+<path d="M298 182c-22-4-38 4-50 16 18-6 34-6 50-2zM298 182c20-10 38-8 52 4-20-2-34 0-52 2zM298 182c-8-16-4-28 4-36 2 14 2 24-4 36z"/></g>
+<!-- fener -->
+<g>
+<path d="M440 246l8-84h22l8 84z" fill="#e7dcc5"/>
+<path d="M443 222l2-22h26l2 22zM447 186l1.5-18h20l1.5 18z" fill="#b4532f"/>
+<rect x="444" y="146" width="30" height="16" fill="#334155"/><rect x="450" y="150" width="18" height="8" fill="#fef08a"/>
+<path d="M440 146l19-18 19 18z" fill="#7c2d12"/>
+</g>
+<!-- tekne -->
+<g transform="translate(86 318)"><path d="M0 0h74l-12 18H12z" fill="#7c4a22"/><path d="M37 0V-46l30 40z" fill="#f5e9d0"/><rect x="36" y="-48" width="2" height="48" fill="#3f2a17"/></g>
+<!-- yazı -->
+<g font-family="Inter,'Segoe UI',Arial,sans-serif" font-weight="800" text-anchor="middle">
+<text x="320" y="96" font-size="52" letter-spacing="8" fill="#0b1b3a" opacity=".55" transform="translate(2 3)">ISSIZ ADA</text>
+<text x="320" y="96" font-size="52" letter-spacing="8" fill="#fef3c7">ISSIZ ADA</text>
+<text x="320" y="128" font-size="15" letter-spacing="5" font-weight="600" fill="#bae6fd">HAYATTA KAL · KEŞFET · ÜRET</text>
+</g>
+</svg>
