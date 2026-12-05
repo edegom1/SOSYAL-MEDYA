@@ -1,0 +1,14 @@
+Options -Indexes
+<FilesMatch "\.(php|phtml|phar|php[0-9]|cgi|pl|py|sh)$">
+  Require all denied
+</FilesMatch>
+AddType application/wasm .wasm
+AddType application/octet-stream .data .unityweb
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|wasm|data|unityweb)\.gz$">
+    Header set Content-Encoding gzip
+  </FilesMatch>
+  <FilesMatch "\.(js|wasm|data|unityweb)\.br$">
+    Header set Content-Encoding br
+  </FilesMatch>
+</IfModule>

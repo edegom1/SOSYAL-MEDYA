@@ -1,0 +1,96 @@
+# 4E Yazılım CMS — Apache yapılandırması
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+AddDefaultCharset UTF-8
+AddType application/vnd.android.package-archive .apk
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # HTTPS'e zorla (SSL kurulduktan sonra aktif kalır)
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # www'yu kaldır (tek kanonik alan adı)
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
+  # Yalnızca GET/HEAD/POST/OPTIONS (TRACE, PUT, DELETE vb. kapalı)
+  RewriteCond %{REQUEST_METHOD} !^(GET|HEAD|POST|OPTIONS)$ [NC]
+  RewriteRule ^ - [F,L]
+
+  # Uygulama ve veri klasörlerine dışarıdan erişimi engelle
+  RewriteRule ^(app|storage|templates|admin|\.git)(/|$) - [F,L]
+  RewriteRule (^|/)\.(?!well-known) - [F,L]
+
+  # Doğrudan PHP çalıştırmayı yalnızca ön denetleyiciye (index.php) izin ver
+  RewriteRule ^(?!index\.php$).+\.(php|phtml|phar|php[0-9])$ - [F,L,NC]
+
+  # Yedek / kaynak / yapılandırma dosyaları
+  RewriteRule \.(bak|old|orig|save|sql|sh|inc|yml|yaml|dist|swp|tmp|ini|log|lock|sqlite[0-9-]*|db)$ - [F,L,NC]
+  RewriteRule ^(composer\.(json|lock)|package(-lock)?\.json|\.env.*|web\.config|KURULUM\.md)$ - [F,L,NC]
+
+  # Yüklenen dosyalarda PHP çalıştırma
+  RewriteRule ^uploads/.*\.(php|phtml|phar)$ - [F,L]
+
+  # Mevcut dosya/klasör değilse ön denetleyiciye gönder
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+# Sıkıştırma
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml application/xml text/xml text/plain
+</IfModule>
+
+# Tarayıcı önbelleği
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+
+# Güvenlik başlıkları
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set X-Permitted-Cross-Domain-Policies "none"
+  Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
+  # İçerik Güvenlik Politikası (CSP) PHP tarafından üretilir (app/security.php); statik .svg için kısıtlayıcı politika:
+  <FilesMatch "\.svg$">
+    Header always set Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+  </FilesMatch>
+</IfModule>
+
+# PHP motoru ayarları (yalnızca mod_php kullanan sunucularda geçerli)
+<IfModule mod_php.c>
+  php_flag display_errors off
+  php_flag session.use_strict_mode on
+</IfModule>
+<IfModule mod_php8.c>
+  php_flag display_errors off
+  php_flag session.use_strict_mode on
+</IfModule>
+
+<FilesMatch "\.(sqlite|sqlite-wal|sqlite-shm|db|log|md|ini|lock|bak|old|orig|sql|sh|inc|yml|yaml|dist|swp)$">
+  Require all denied
+</FilesMatch>
+
+# Sunucu bilgisini gizle
+<IfModule mod_headers.c>
+  Header always unset X-Powered-By
+  Header unset X-Powered-By
+</IfModule>

@@ -18,3 +18,5 @@ __pycache__/
 *.mov
 *.mkv
 !tests/fixtures/*.mp4
+humafall-apk/node_modules/
+humafall-apk/android/

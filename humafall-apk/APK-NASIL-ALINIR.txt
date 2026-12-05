@@ -1,0 +1,8 @@
+HUMAFALL - TEST APK'SI NASIL ALINIR (GitHub, ucretsiz)
+1) ZIP'i bilgisayarda cikar (klasore). Gizli ".github" klasoru de icinde olmali.
+2) github.com'da yeni bir repo ac. "uploading an existing file" ile klasorun ICINDEKI her seyi (".github" dahil) yukle ve Commit et.
+   ".github" yuklenmezse: Add file > Create new file > adi ".github/workflows/apk.yml" yaz, bu zip'teki apk.yml icerigini yapistir.
+3) Repoda Actions sekmesi > "Android APK" > Run workflow.
+4) 5-10 dk sonra bitince run'a tikla, en altta Artifacts > "HumaFall-test-apk" indir. Icinden app-debug.apk cikar.
+5) APK'yi test edenlere gonder; telefonda "bilinmeyen kaynaklardan kurulum"a izin verilmeli.
+Not: Bu debug APK'dir, Google Play'e yuklenmez (Play icin imzali AAB gerekir).

@@ -1,0 +1,39 @@
+<svg preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="CRM müşteri yönetim paneli">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#050f1e"/><stop offset=".55" stop-color="#0a2f44"/><stop offset="1" stop-color="#050a16"/></linearGradient>
+<radialGradient id="g1" cx=".3" cy=".2" r=".6"><stop offset="0" stop-color="#06b6d4" stop-opacity=".5"/><stop offset="1" stop-color="#06b6d4" stop-opacity="0"/></radialGradient>
+<radialGradient id="g2" cx=".9" cy=".9" r=".5"><stop offset="0" stop-color="#3b82f6" stop-opacity=".5"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/></radialGradient>
+<linearGradient id="acc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#3b82f6"/></linearGradient>
+<linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee" stop-opacity=".45"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient>
+<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#fff" stroke-opacity=".05"/></pattern>
+</defs>
+<rect width="640" height="400" fill="url(#bg)"/><rect width="640" height="400" fill="url(#grid)"/><rect width="640" height="400" fill="url(#g1)"/><rect width="640" height="400" fill="url(#g2)"/>
+<g data-v2="1" transform="translate(195 200) scale(0.78) translate(-320 -200)"><!-- kullanıcı ağı -->
+<g stroke="#22d3ee" stroke-opacity=".4" stroke-width="1.5" fill="none"><path d="M70 90L150 150M150 150L90 250M560 80L500 150M500 150L570 260M90 250L170 320M570 260L480 330M150 150L190 210M500 150L460 210"/></g>
+<g fill="#0b2a44" stroke="#22d3ee" stroke-width="2"><circle cx="70" cy="90" r="16"/><circle cx="150" cy="150" r="20"/><circle cx="90" cy="250" r="16"/><circle cx="560" cy="80" r="16"/><circle cx="500" cy="150" r="20"/><circle cx="570" cy="260" r="16"/><circle cx="170" cy="320" r="13"/><circle cx="480" cy="330" r="13"/></g>
+<g fill="#67e8f9"><circle cx="70" cy="86" r="5"/><path d="M60 100a10 8 0 0 1 20 0z"/><circle cx="150" cy="144" r="6"/><path d="M139 160a11 9 0 0 1 22 0z"/><circle cx="90" cy="246" r="5"/><path d="M80 260a10 8 0 0 1 20 0z"/><circle cx="560" cy="76" r="5"/><path d="M550 90a10 8 0 0 1 20 0z"/><circle cx="500" cy="144" r="6"/><path d="M489 160a11 9 0 0 1 22 0z"/><circle cx="570" cy="256" r="5"/><path d="M560 270a10 8 0 0 1 20 0z"/></g>
+<!-- panel -->
+<g transform="translate(320 200)">
+<rect x="-170" y="-130" width="340" height="260" rx="20" fill="#08162b" stroke="url(#acc)" stroke-width="2.5"/>
+<rect x="-170" y="-130" width="340" height="34" rx="20" fill="#fff" opacity=".06"/><g fill="#fff" opacity=".35"><circle cx="-148" cy="-113" r="4.5"/><circle cx="-134" cy="-113" r="4.5"/><circle cx="-120" cy="-113" r="4.5"/></g>
+<!-- sol menü -->
+<rect x="-158" y="-86" width="52" height="204" rx="12" fill="#fff" opacity=".04"/>
+<g fill="#fff" opacity=".4"><rect x="-148" y="-72" width="32" height="6" rx="3"/><rect x="-148" y="-52" width="24" height="6" rx="3"/><rect x="-148" y="-32" width="30" height="6" rx="3"/><rect x="-148" y="-12" width="22" height="6" rx="3"/></g><rect x="-150" y="-76" width="4" height="14" rx="2" fill="#22d3ee"/>
+<!-- KPI -->
+<g><rect x="-96" y="-86" width="76" height="46" rx="10" fill="#fff" opacity=".06"/><rect x="-84" y="-76" width="30" height="5" rx="2.5" fill="#fff" opacity=".4"/><rect x="-84" y="-62" width="48" height="10" rx="3" fill="#22d3ee"/>
+<rect x="-12" y="-86" width="76" height="46" rx="10" fill="#fff" opacity=".06"/><rect x="0" y="-76" width="30" height="5" rx="2.5" fill="#fff" opacity=".4"/><rect x="0" y="-62" width="42" height="10" rx="3" fill="#60a5fa"/>
+<rect x="72" y="-86" width="86" height="46" rx="10" fill="#fff" opacity=".06"/><rect x="84" y="-76" width="30" height="5" rx="2.5" fill="#fff" opacity=".4"/><rect x="84" y="-62" width="54" height="10" rx="3" fill="#34d399"/></g>
+<!-- grafik -->
+<rect x="-96" y="-30" width="170" height="104" rx="12" fill="#fff" opacity=".05"/>
+<path d="M-84 56L-60 30-34 40-8 4 16 14 40-14 64-6V66H-84z" fill="url(#area)"/>
+<path d="M-84 56L-60 30-34 40-8 4 16 14 40-14 64-6" fill="none" stroke="#22d3ee" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="40" cy="-14" r="5" fill="#fff" stroke="#22d3ee" stroke-width="3"/>
+<!-- halka grafik -->
+<rect x="84" y="-30" width="74" height="104" rx="12" fill="#fff" opacity=".05"/>
+<circle cx="121" cy="14" r="26" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="10"/>
+<circle cx="121" cy="14" r="26" fill="none" stroke="url(#acc)" stroke-width="10" stroke-linecap="round" stroke-dasharray="110 164" transform="rotate(-90 121 14)"/>
+<rect x="100" y="56" width="42" height="5" rx="2.5" fill="#fff" opacity=".35"/>
+<!-- tablo -->
+<g fill="#fff" opacity=".12"><rect x="-96" y="86" width="254" height="8" rx="4"/><rect x="-96" y="102" width="200" height="8" rx="4"/></g>
+</g>
+</g><g font-family="Arial,Helvetica,sans-serif" font-weight="800" fill="#fff"><text x="404" y="208" font-size="82" letter-spacing="-3">CRM</text></g><text x="406" y="246" font-size="30" fill="#e0f2fe" font-family="Arial,Helvetica,sans-serif" font-weight="600">Uygulaması</text></svg>
