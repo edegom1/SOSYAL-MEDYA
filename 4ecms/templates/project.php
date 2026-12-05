@@ -3,6 +3,7 @@ $d = $page['data'];
 $stl = ['live' => 'Yayında', 'active' => 'Aktif', 'beta' => 'Beta', 'dev' => 'Geliştiriliyor', 'proto' => 'Prototip'];
 $isIcon = ($d['image_mode'] ?? '') === 'icon';
 $game = !empty($d['game']) ? $d['game'] : (preg_match('~^https?://~', $d['game_url'] ?? '') ? $d['game_url'] : '');
+if (!$game && is_file(dirname(__DIR__) . '/oyunlar/' . basename((string) $page['path']) . '/index.html')) $game = '/oyunlar/' . basename((string) $page['path']) . '/index.html'; // klasöre yüklenen oyun otomatik bağlanır
 $ratio = in_array($d['game_ratio'] ?? '', ['16/9', '9/16', '4/3', '1/1'], true) ? $d['game_ratio'] : '16/9';
 $apkRel = '/indir/' . basename((string) $page['path']) . '.apk'; $apkFile = dirname(__DIR__) . $apkRel;
 $apk = is_file($apkFile) ? ['url' => $apkRel, 'size' => number_format(filesize($apkFile) / 1048576, 1, ',', '.') . ' MB'] : null;

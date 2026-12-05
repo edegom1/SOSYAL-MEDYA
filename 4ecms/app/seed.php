@@ -13,7 +13,7 @@ function seed_database(PDO $pdo): void
         'phone' => '0552 077 75 65',
         'whatsapp' => '0552 077 75 65',
         'founder' => 'Emre Özdemir',
-        'instagram' => '4eajans',
+        'instagram' => '4eyazilim',
         'city' => 'Samsun', 'region' => 'Samsun', 'address' => '', 'address_display' => 'Samsun · Türkiye geneline uzaktan hizmet',
         'cta_label' => 'Teklif Al', 'cta_url' => '/teklif-al',
         'cache_enabled' => '1', 'indexnow_enabled' => '1',
