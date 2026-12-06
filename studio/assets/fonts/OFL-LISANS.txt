@@ -1,0 +1,3 @@
+Bu klasördeki yazı tipleri Google Fonts üzerinden alınmıştır ve SIL Open Font License 1.1
+(OFL) ile lisanslıdır: ticari kullanım, gömme ve yeniden dağıtım serbesttir.
+Anton, Bebas Neue, Caveat, Montserrat, Oswald, Playfair Display — https://openfontlicense.org

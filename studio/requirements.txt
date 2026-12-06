@@ -1,0 +1,9 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+pillow>=10.0
+numpy>=1.26
+opencv-python-headless>=4.8,<5   # yüz/netlik analizi, filigran tespiti (5.x Haar dosyalarını içermiyor)
+faster-whisper>=1.0              # yerel, ücretsiz Türkçe konuşma tanıma
+pytest>=8.0
+httpx>=0.27
