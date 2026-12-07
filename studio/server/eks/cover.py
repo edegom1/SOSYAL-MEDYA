@@ -142,6 +142,27 @@ def t_sinema(frame: Image.Image, title: str, sub: str) -> Image.Image:
     return img
 
 
+# Kapak bağlamı (render_covers doldurur): videonun temasına uygun albüm notu ve VHS etiketi
+_CTX = {"album": "Eski günler", "vhs": "90'LAR"}
+
+ALBUM_NOTES = [("misket", "Mahallede misket"), ("sokak", "Sokak oyunlarımız"), ("bayram", "Bayram sabahı"),
+               ("okul", "Okul yılları"), ("sofra", "Bizim evin akşamları"), ("kis", "Bizim evin akşamları"),
+               ("komsu", "Mahallemiz"), ("aile", "Aile albümü")]
+
+
+def _context(doc: dict) -> dict:
+    from . import content
+    th = content.detect_themes(content.full_text(doc) + " " + doc.get("name", ""))
+    album = next((note for k, note in ALBUM_NOTES if k in th), "Eski günler")
+    look = doc.get("look") or {}
+    year = content._year(doc.get("name", ""))
+    if look.get("date_stamp") and look.get("date_text"):
+        vhs = tr_upper(str(look["date_text"]))[-12:]
+    else:
+        vhs = year or "90'LAR"
+    return {"album": album, "vhs": vhs}
+
+
 def t_album(frame: Image.Image, title: str, sub: str) -> Image.Image:
     bg = frame.copy().filter(ImageFilter.GaussianBlur(28))
     bg = ImageEnhance.Brightness(bg).enhance(0.62).convert("RGBA")
@@ -151,7 +172,7 @@ def t_album(frame: Image.Image, title: str, sub: str) -> Image.Image:
     photo = ImageOps.fit(frame, (pw - 60, ph - 220), method=Image.LANCZOS, centering=(0.5, 0.42))
     card = Image.new("RGBA", (pw, ph), (247, 240, 226, 255))
     card.paste(photo, (30, 30))
-    cf, cl = _fit_lines(sub or "Bizim evin akşamları", "caveat", pw - 70, 70, 40, 2)
+    cf, cl = _fit_lines(sub or _CTX["album"], "caveat", pw - 70, 70, 40, 2)
     ctop = ph - 190 + (40 if len(cl) == 1 else 0)
     _draw_lines(card, cl, cf, pw // 2, ctop, (70, 50, 35), (160, 70, 30), shadow=False, spacing=0.95)
     card = card.rotate(-3.2, resample=Image.BICUBIC, expand=True)
@@ -183,7 +204,7 @@ def t_vhs(frame: Image.Image, title: str, sub: str) -> Image.Image:
     of = _font("oswald", 64)
     d.polygon(((80, 272), (80, 322), (122, 297)), fill=(240, 240, 240), outline=(0, 0, 0))
     d.text((140, 260), "PLAY", font=of, fill=(240, 240, 240), stroke_width=2, stroke_fill=(0, 0, 0))
-    stamp = "OCA 1995"
+    stamp = _CTX["vhs"]
     d.text((W - 190 - of.getlength(stamp), 260), stamp, font=of, fill=(240, 240, 240), stroke_width=2,
            stroke_fill=(0, 0, 0))
     # kaset etiketi
@@ -246,6 +267,7 @@ def render_covers(pid: str, t: float, title: str, subtitle: str) -> list[dict]:
     wk = pdir / "work" / "cover_base.png"
     base_frame(doc, t, wk)
     frame = Image.open(wk).convert("RGB")
+    _CTX.update(_context(doc))
     out = []
     stamp = int(time.time())
     for key, fn in FN.items():

@@ -26,6 +26,8 @@ THEMES = {
                                                "karne", "önlük", "sınıf", "beslenme"]},
     "sokak": {"label": "Sokak oyunları", "words": ["sokak", "top", "saklambaç", "misket", "ip atlama",
                                                    "bisiklet", "oyun", "arkadaş"]},
+    "misket": {"label": "Misket / bilye", "words": ["misket", "bilye", "bilyelerini", "zıpzıp", "cam bilye",
+                                                    "iddia", "tek atış", "çukur"]},
     "bayram": {"label": "Bayram", "words": ["bayram", "şeker", "harçlık", "bayramlık", "el öp"]},
     "komsu": {"label": "Komşuluk", "words": ["komşu", "misafir", "teyze", "mahalle", "kapı"]},
     "ozlem": {"label": "Özlem / eski günler", "words": ["küçükken", "eskiden", "zamanında", "zamanımızda",
@@ -38,6 +40,7 @@ TAGS = {
     "kis": ["#kışakşamı", "#soba"], "sofra": ["#ailesofrası", "#evyemekleri"],
     "aile": ["#aile", "#anneyemekleri"], "televizyon": ["#90larınçocukları", "#eskitelevizyon"],
     "okul": ["#okulanıları", "#90larınçocukları"], "sokak": ["#sokakoyunları", "#çocukluk"],
+    "misket": ["#misket", "#bilye", "#sokakoyunları"],
     "bayram": ["#bayram", "#eskibayramlar"], "komsu": ["#komşuluk", "#mahallekültürü"],
     "ozlem": ["#çocukluğum", "#eskigünler"],
 }
@@ -72,6 +75,9 @@ def _id() -> str:
 
 
 # ===================================================================== kurgu önerileri
+REACTION_RE = re.compile(r"^\W*(hayda|vay|oha|aa+|eyvah|yuh|olamaz|ne oldu|nasıl|inanmıyorum|ooo+|hah)")
+
+
 def cut_suggestions(doc: dict) -> list[dict]:
     a = doc["analysis"]
     dur = a["duration"]
@@ -112,13 +118,18 @@ def cut_suggestions(doc: dict) -> list[dict]:
             if e - s < 0.45:
                 continue
             sc = [t for t in scenes if s <= t <= e]
-            conf = "düşük" if (sc or after_emotional) else ("yüksek" if gap > 2 else "orta")
+            nxt = " ".join(w["w"] for w in words if ns - 0.01 <= w["s"] <= ns + 1.5)
+            reaction = bool(REACTION_RE.search(tr_lower(nxt)))
+            conf = "düşük" if (sc or after_emotional or reaction) else ("yüksek" if gap > 2 else "orta")
             det = (f"{gap:.1f} sn sessizlik. Önceki cümlenin sonundan {keep_after:.2f} sn ve sonraki cümlenin "
                    f"başından {keep_before:.2f} sn korunur; karakterlerin tepkisi bozulmaz.")
             if after_emotional:
                 det += " Önceki replik duygusal/yarım bırakılmış; sessizlik bir tepki anı olabilir — izleyip karar verin."
             if sc:
                 det += " Aralıkta sahne geçişi var."
+            if reaction:
+                det += (" Sonraki replik bir şaşkınlık/tepki ile başlıyor; bu sessizlikte tepkiye yol açan "
+                        "aksiyon (atış, düşüş, sürpriz) olabilir. Kesmeden önce mutlaka izleyin.")
             add(s, e, "sessizlik", "Konuşmalar arasında uzun boşluk", conf, det)
         # sondaki kuyruk
         if dur - last > 1.6:
@@ -184,11 +195,11 @@ def director_report(doc: dict) -> dict:
     if nost:
         best = nost[0][1]
         item("Hangi konuşma izleyicide çocukluk anısı uyandırıyor?", f"“{best['text']}”",
-             f"{best['start']:.1f}. saniye. Temalar: " + ", ".join(THEMES[k]["label"] for k in nost[0][2]) +
-             ". Bu replik kesinlikle korunmalı; altyazıda okunaklı kalmalı.", "iyi", best["start"])
+             f"{best['start']:.1f}. saniye. " + (("Temalar: " + ", ".join(THEMES[k]["label"] for k in nost[0][2])
+                                                   + ". ") if nost[0][2] else "") + "Bu replik kesinlikle korunmalı; altyazıda okunaklı kalmalı.", "iyi", best["start"])
     for sc, s, th in nost[1:3]:
-        item("Diğer güçlü an", f"“{s['text']}”", f"{s['start']:.1f}. sn — " +
-             ", ".join(THEMES[k]["label"] for k in th), "bilgi", s["start"])
+        item("Diğer güçlü an", f"“{s['text']}”", f"{s['start']:.1f}. sn" +
+             ((" — " + ", ".join(THEMES[k]["label"] for k in th)) if th else ""), "bilgi", s["start"])
 
     # 3) Duygusal sahne: konuşma + yüz + düşük hareket
     if segs:
@@ -279,6 +290,11 @@ def hook_suggestions(doc: dict) -> list[dict]:
         add(8, "Eskiden *yemeklerin tadı* bir başkaydı…", "Özlem repliği videoda var")
     if "kis" in th and "sofra" not in th:
         add(8, "90'larda *soba başında* geçen akşamlar…", "Kış teması")
+    if "misket" in th:
+        add(10, "Kaybeden *bütün bilyelerini* verirdi…", "Misket iddiası videoda konuşuluyor")
+        add(9, "90'larda *misket oynamayan* kaldı mı?", "Misket/bilye teması")
+    if "sokak" in th:
+        add(7, "Akşam ezanına kadar *sokakta* oynardık…", "Sokak oyunu sahnesi")
     # videodaki gerçek replikten
     for s in (doc.get("transcript") or {}).get("segments", []):
         if "ozlem" in detect_themes(s["text"]) and len(s["text"]) <= 60:
@@ -293,6 +309,11 @@ def hook_suggestions(doc: dict) -> list[dict]:
 def outro_questions(doc: dict) -> list[str]:
     th = detect_themes(full_text(doc) + " " + doc.get("name", ""))
     q = []
+    if "misket" in th:
+        q.append("Sizin mahallede misketin kralı kimdi?")
+        q.append("En sevdiğiniz bilye hangisiydi? Camgöz mü, alaca mı?")
+    if "sokak" in th:
+        q.append("Çocukken sokakta en çok hangi oyunu oynardınız?")
     if "sofra" in th:
         q.append("Sizin evde akşam sofrasında en çok ne pişerdi?")
     if "kis" in th:
@@ -323,8 +344,14 @@ def publish_texts(doc: dict) -> dict:
         titles.append("O sofralar başkaydı")
     if "televizyon" in th:
         titles.append("Yemekten sonra televizyon izni")
+    if "misket" in th:
+        titles.insert(0, "90'larda misket iddiası")
+        titles.append("Kaybeden bütün bilyelerini verir")
+    elif "sokak" in th:
+        titles.append("Sokak oyunlarımız")
     titles.append(doc.get("name") or "Eskilerden kim kaldı?")
-    titles.append("Bu evi hatırlayan var mı?")
+    if {"sofra", "aile", "kis"} & set(th):
+        titles.append("Bu evi hatırlayan var mı?")
 
     lines = []
     if "sofra" in th:
@@ -333,6 +360,11 @@ def publish_texts(doc: dict) -> dict:
         lines.append("Dışarıda soğuk, içeride sobanın sıcaklığı…")
     if "televizyon" in th or "okul" in th:
         lines.append("Televizyon için önce ödevin bitmesi gerekirdi.")
+    if "misket" in th:
+        lines.append("Toprak bir meydan, küçük bir çukur ve cebinde bilyeler… Tek atış, büyük iddia: "
+                     "kaybeden bütün bilyelerini verir.")
+    elif "sokak" in th:
+        lines.append("Bizim çocukluğumuz sokakta geçti.")
     if not lines:
         lines.append("Çocukluğumuzun o güzel günlerinden bir an.")
     qs = outro_questions(doc)

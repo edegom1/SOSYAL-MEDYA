@@ -118,7 +118,7 @@ export default function Player({ showGuides = true }: { showGuides?: boolean }) 
   const hookOn = hk.enabled && hk.text && out != null && out >= hk.start && out < hk.start + hk.duration && !outroPreview;
   const yBottom = 1920 * (Math.max(40, Math.min(77, st.y_percent)) / 100);
   const fam = FONT_FAMILY[st.font] || FONT_FAMILY.montserrat;
-  const subText = cue ? (st.uppercase ? trUpper(cue.text) : cue.text) : "";
+  const subText = cue ? (st.uppercase || st.font === "bebas" ? trUpper(cue.text) : cue.text) : "";
   const outroOn = p.outro?.enabled && (outroPreview || (p.outro.mode === "overlay" && out != null && out >= outDuration(keeps) - p.outro.duration));
   const bgCss: React.CSSProperties = st.background === "box"
     ? { background: hexA("#000000", st.bg_opacity / 100), padding: "6px 18px", borderRadius: 4, boxDecorationBreak: "clone", WebkitBoxDecorationBreak: "clone" }
@@ -157,7 +157,7 @@ export default function Player({ showGuides = true }: { showGuides?: boolean }) 
                 fontFamily: FONT_FAMILY[hk.font], fontSize: hk.size, lineHeight: 1.18, color: hk.color, letterSpacing: 1,
                 animation: `hk-${hk.animation} .35s ease-out` }}>
                 {(() => {
-                  const toks = accentTokens(hk.text);
+                  const toks = accentTokens(hk.font === "bebas" ? trUpper(hk.text) : hk.text);
                   const lines = wrap(toks.map((t) => t.w).join(" "), cpl(hk.font, hk.size));
                   let k = 0;
                   return lines.map((ln, i) => (

@@ -90,3 +90,12 @@ def test_ass_safe_zone_and_accent():
     margin_v = int(style.split(",")[-2])
     assert margin_v >= 1920 * (1 - subtitles.SUB_Y_RANGE[1] / 100) - 1   # alt açıklama alanına inmez
     assert "*" not in ass and "\\c&H" in ass
+
+
+def test_bebas_hook_turkce_buyuk_harf():
+    """Bebas yalnızca büyük harf çizer: 'i' metinde 'İ' olarak yazılmalı (noktasız I görünmemeli)."""
+    from eks.subtitles import _hook_events
+    hk = {"text": "Kaybeden *bütün bilyelerini* verirdi", "font": "bebas", "size": 104,
+          "animation": "fade", "start": 0, "duration": 2}
+    out = "\n".join(_hook_events(hk, "&H00FFFFFF", "&H004AD5FF", 10, 1080, 1920))
+    assert "BİLYELERİNİ" in out and "VERİRDİ" in out and "bilyelerini" not in out

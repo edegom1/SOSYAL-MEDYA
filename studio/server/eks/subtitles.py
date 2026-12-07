@@ -6,6 +6,9 @@ import uuid
 
 from . import config
 from .textutil import tr_upper
+
+# Yalnızca büyük harf çizen fontlar: küçük "i" noktasız "I" görünür; metin Türkçe kurala göre büyütülmeli
+CAPS_ONLY_FONTS = {"bebas"}
 from .timeline import TimeMap
 
 # TikTok güvenli alan (1080x1920): sağdaki etkileşim butonları ve alttaki açıklama alanı
@@ -204,7 +207,7 @@ def build_ass(doc: dict, tmap: TimeMap, include_subs: bool = True, include_hook:
 
     if include_subs and doc["subtitles"].get("enabled", True):
         mode = doc["subtitles"].get("mode", "sentence")
-        upper = bool(st.get("uppercase"))
+        upper = bool(st.get("uppercase")) or st.get("font") in CAPS_ONLY_FONTS
         cpl = chars_per_line(st.get("font", "montserrat"), size)
         hl = ass_color(st.get("highlight", "#FFD54A"))
         for c in doc["subtitles"].get("cues", []):
@@ -279,6 +282,8 @@ def _hook_events(hk: dict, prim: str, acc: str, total: float, W: int, H: int) ->
     y = int(H * max(12, min(70, float(hk.get("y_percent", 24)))) / 100)
     cpl = chars_per_line(hk.get("font", "bebas"), int(hk.get("size", 104)))
     raw = hk["text"].strip()
+    if hk.get("font", "bebas") in CAPS_ONLY_FONTS:
+        raw = tr_upper(raw)
     lines = wrap_lines(raw.replace("*", ""), cpl)
     body = accent_lines(raw, lines, prim, acc)
     anim = hk.get("animation", "pop")
