@@ -12,7 +12,7 @@ from .timeline import overlaps_speech
 from .transcribe import words_of
 
 THEMES = {
-    "kis": {"label": "Kış akşamı", "words": ["kış", "kar", "soba", "sobanın", "odun", "kömür", "soğuk", "üşü",
+    "kis": {"label": "Kış akşamı", "words": ["kış", "soba", "sobanın", "odun", "kömür", "soğuk", "üşü",
                                               "battaniye", "yorgan", "kestane"]},
     "sofra": {"label": "Aile sofrası", "words": ["yemek", "sofra", "çorba", "mercimek", "ekmek", "pilav", "çay",
                                                  "kahvaltı", "tabak", "acıktım", "aç", "afiyet", "dolma", "börek",
@@ -26,6 +26,8 @@ THEMES = {
                                                "karne", "önlük", "sınıf", "beslenme"]},
     "sokak": {"label": "Sokak oyunları", "words": ["sokak", "top", "saklambaç", "misket", "ip atlama",
                                                    "bisiklet", "oyun", "arkadaş"]},
+    "kar": {"label": "Kar oyunları", "words": ["kar", "karda", "karlar", "kartopu", "kardan adam", "kızak",
+                                               "kayacağ", "kayal", "kayıyor", "kaydı", "buz", "eldiven"]},
     "misket": {"label": "Misket / bilye", "words": ["misket", "bilye", "bilyelerini", "zıpzıp", "cam bilye",
                                                     "iddia", "tek atış", "çukur"]},
     "bayram": {"label": "Bayram", "words": ["bayram", "şeker", "harçlık", "bayramlık", "el öp"]},
@@ -40,6 +42,7 @@ TAGS = {
     "kis": ["#kışakşamı", "#soba"], "sofra": ["#ailesofrası", "#evyemekleri"],
     "aile": ["#aile", "#anneyemekleri"], "televizyon": ["#90larınçocukları", "#eskitelevizyon"],
     "okul": ["#okulanıları", "#90larınçocukları"], "sokak": ["#sokakoyunları", "#çocukluk"],
+    "kar": ["#kar", "#karoyunları", "#kızak"],
     "misket": ["#misket", "#bilye", "#sokakoyunları"],
     "bayram": ["#bayram", "#eskibayramlar"], "komsu": ["#komşuluk", "#mahallekültürü"],
     "ozlem": ["#çocukluğum", "#eskigünler"],
@@ -83,6 +86,8 @@ def cut_suggestions(doc: dict) -> list[dict]:
     dur = a["duration"]
     words = words_of(doc.get("transcript"))
     scenes = [s["t"] for s in a["events"]["scenes"]]
+    motion = [m for m in (a.get("motion_per_sec") or []) if m is not None]
+    med_motion = sorted(motion[:-1] or [0])[len(motion[:-1] or [0]) // 2] if motion else 0
     out: list[dict] = []
 
     def add(s, e, kind, reason, conf, detail=""):
@@ -120,13 +125,20 @@ def cut_suggestions(doc: dict) -> list[dict]:
             sc = [t for t in scenes if s <= t <= e]
             nxt = " ".join(w["w"] for w in words if ns - 0.01 <= w["s"] <= ns + 1.5)
             reaction = bool(REACTION_RE.search(tr_lower(nxt)))
-            conf = "düşük" if (sc or after_emotional or reaction) else ("yüksek" if gap > 2 else "orta")
+            mv = [motion[i] for i in range(int(s), min(len(motion), int(e) + 1))]
+            action = bool(mv and med_motion > 0 and sum(mv) / len(mv) >= 1.05 * med_motion)
+            static = bool(mv and med_motion > 0 and sum(mv) / len(mv) < 0.7 * med_motion)
+            conf = "düşük" if (sc or after_emotional or reaction or action) else \
+                ("yüksek" if gap > 2 and (static or not motion) else "orta")
             det = (f"{gap:.1f} sn sessizlik. Önceki cümlenin sonundan {keep_after:.2f} sn ve sonraki cümlenin "
                    f"başından {keep_before:.2f} sn korunur; karakterlerin tepkisi bozulmaz.")
             if after_emotional:
                 det += " Önceki replik duygusal/yarım bırakılmış; sessizlik bir tepki anı olabilir — izleyip karar verin."
             if sc:
                 det += " Aralıkta sahne geçişi var."
+            if action:
+                det += (" Konuşma yok ama görüntüde hareket videonun ortalamasından yüksek: burada bir aksiyon "
+                        "(kayma, koşma, oyun) sürüyor olabilir. Sessizlik ≠ ölü an; izleyip karar verin.")
             if reaction:
                 det += (" Sonraki replik bir şaşkınlık/tepki ile başlıyor; bu sessizlikte tepkiye yol açan "
                         "aksiyon (atış, düşüş, sürpriz) olabilir. Kesmeden önce mutlaka izleyin.")
@@ -288,7 +300,12 @@ def hook_suggestions(doc: dict) -> list[dict]:
         add(6, "*Ödevini bitirmeden* televizyon yoktu…", "Okul/ödev sözü geçiyor")
     if "ozlem" in th:
         add(8, "Eskiden *yemeklerin tadı* bir başkaydı…", "Özlem repliği videoda var")
-    if "kis" in th and "sofra" not in th:
+    if "kar" in th:
+        add(10, "Kar yağdı mı *bütün mahalle* sokağa dökülürdü…", "Kar oyunu sahnesi: " + ", ".join(th["kar"][:3]))
+        add(8, "90'larda *kar tatili* böyle geçerdi…", "Kar teması")
+        if "akşama kadar" in _norm(text):
+            add(9, "*Akşama kadar* eve girmek yoktu…", "Videodaki 'akşama kadar' repliğinden")
+    if "kis" in th and "sofra" not in th and {"soba", "sobanın", "odun", "kömür"} & set(th["kis"]):
         add(8, "90'larda *soba başında* geçen akşamlar…", "Kış teması")
     if "misket" in th:
         add(10, "Kaybeden *bütün bilyelerini* verirdi…", "Misket iddiası videoda konuşuluyor")
@@ -316,6 +333,9 @@ def outro_questions(doc: dict) -> list[str]:
         q.append("Çocukken sokakta en çok hangi oyunu oynardınız?")
     if "sofra" in th:
         q.append("Sizin evde akşam sofrasında en çok ne pişerdi?")
+    if "kar" in th:
+        q.append("Sizin kızağınız neydi? Karton mu, naylon mu, tepsi mi?")
+        q.append("Kar yağınca sizin mahallede ilk ne yapılırdı?")
     if "kis" in th:
         q.append("Kış akşamlarınız nasıl geçerdi?")
     if "televizyon" in th:
@@ -338,12 +358,15 @@ def publish_texts(doc: dict) -> dict:
     text = full_text(doc)
     th = detect_themes(text + " " + doc.get("name", ""))
     titles, descs, pins = [], [], []
-    if "kis" in th or "sofra" in th:
-        titles.append("90'larda kış akşamı, ailecek yemek")
+    if "sofra" in th:
+        titles.append("90'larda kış akşamı, ailecek yemek" if "kis" in th else "90'larda ailecek yemek")
     if "sofra" in th:
         titles.append("O sofralar başkaydı")
     if "televizyon" in th:
         titles.append("Yemekten sonra televizyon izni")
+    if "kar" in th:
+        titles.insert(0, "90'larda kar yağınca")
+        titles.append("Akşama kadar karda")
     if "misket" in th:
         titles.insert(0, "90'larda misket iddiası")
         titles.append("Kaybeden bütün bilyelerini verir")
@@ -356,8 +379,11 @@ def publish_texts(doc: dict) -> dict:
     lines = []
     if "sofra" in th:
         lines.append("Bizim zamanımızda akşam yemekleri böyle geçerdi. Herkes aynı sofrada, çorba ortada.")
-    if "kis" in th:
+    if "kis" in th and "sofra" in th:
         lines.append("Dışarıda soğuk, içeride sobanın sıcaklığı…")
+    if "kar" in th:
+        lines.append("Kar yağdı mı bütün mahalle sokağa dökülürdü. Eldivenler ıslanır, yanaklar kızarır, "
+                     "akşama kadar eve girmek yoktu.")
     if "televizyon" in th or "okul" in th:
         lines.append("Televizyon için önce ödevin bitmesi gerekirdi.")
     if "misket" in th:

@@ -110,6 +110,27 @@ def _logo(size: int) -> Image.Image | None:
     return Image.open(p).convert("RGBA") if p else None
 
 
+def _faces(frame: Image.Image) -> list[tuple[int, int, int, int]]:
+    """Kapak karesindeki yüzler (x0, y0, x1, y1): logo/yazı yüzün üstüne konmasın."""
+    try:
+        import cv2
+        import cv2.data
+        import numpy as np
+        g = cv2.cvtColor(np.asarray(frame.convert("RGB").resize((W // 2, H // 2))), cv2.COLOR_RGB2GRAY)
+        cc = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+        found = cc.detectMultiScale(g, 1.1, 5, minSize=(30, 30))
+        return [(2 * x - 20, 2 * y - 30, 2 * (x + w) + 20, 2 * (y + h) + 40) for x, y, w, h in found]
+    except Exception:
+        return []
+
+
+def _free_spot(faces, w: int, h: int, candidates: list[tuple[int, int]]) -> tuple[int, int]:
+    for x, y in candidates:
+        if not any(x < f[2] and x + w > f[0] and y < f[3] and y + h > f[1] for f in faces):
+            return x, y
+    return candidates[-1]
+
+
 def _handle(img: Image.Image, y: int, color=CREAM):
     f = _font("montserrat", 40)
     d = ImageDraw.Draw(img)
@@ -145,7 +166,7 @@ def t_sinema(frame: Image.Image, title: str, sub: str) -> Image.Image:
 # Kapak bağlamı (render_covers doldurur): videonun temasına uygun albüm notu ve VHS etiketi
 _CTX = {"album": "Eski günler", "vhs": "90'LAR"}
 
-ALBUM_NOTES = [("misket", "Mahallede misket"), ("sokak", "Sokak oyunlarımız"), ("bayram", "Bayram sabahı"),
+ALBUM_NOTES = [("misket", "Mahallede misket"), ("kar", "Kar tatili"), ("sokak", "Sokak oyunlarımız"), ("bayram", "Bayram sabahı"),
                ("okul", "Okul yılları"), ("sofra", "Bizim evin akşamları"), ("kis", "Bizim evin akşamları"),
                ("komsu", "Mahallemiz"), ("aile", "Aile albümü")]
 
@@ -245,12 +266,16 @@ def t_dantel(frame: Image.Image, title: str, sub: str) -> Image.Image:
     asc, desc = f.getmetrics()
     block = int((asc + desc) * 1.08) * len(lines)
     top = 1560 - block - (110 if sub else 40)
-    if lg:
-        img.alpha_composite(lg, ((W - lg.width) // 2, top - lg.height - 10))
     y = _draw_lines(img, lines, f, W // 2, top, CREAM, AMBER, stroke=3, stroke_fill=(40, 22, 10))
     if sub:
         sf, sl = _fit_lines(sub, "montserrat_semi", 820, 46, 32, 2)
-        _draw_lines(img, sl, sf, W // 2, y + 18, (255, 255, 255), AMBER)
+        y = _draw_lines(img, sl, sf, W // 2, y + 18, (255, 255, 255), AMBER)
+    if lg:
+        cx = (W - lg.width) // 2
+        # sıra: başlığın üstü → başlığın altı → üst orta (çerçevenin içi)
+        spot = _free_spot(_faces(frame), lg.width, lg.height,
+                          [(cx, top - lg.height - 10), (cx, min(y + 24, H - m - 40 - lg.height)), (cx, m + 60)])
+        img.alpha_composite(lg, spot)
     return img
 
 

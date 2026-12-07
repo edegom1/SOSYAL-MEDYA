@@ -99,3 +99,21 @@ def test_bebas_hook_turkce_buyuk_harf():
           "animation": "fade", "start": 0, "duration": 2}
     out = "\n".join(_hook_events(hk, "&H00FFFFFF", "&H004AD5FF", 10, 1080, 1920))
     assert "BİLYELERİNİ" in out and "VERİRDİ" in out and "bilyelerini" not in out
+
+
+def test_sessiz_ama_hareketli_an_korunur():
+    """Konuşmasız ama görüntüde aksiyon olan boşluk (kayma, kartopu) yüksek güvenle kesilmemeli."""
+    from eks.content import cut_suggestions
+
+    def seg(s, e, txt):
+        ws = txt.split()
+        d = (e - s) / len(ws)
+        return {"start": s, "end": e, "text": txt,
+                "words": [{"w": w, "s": s + i * d, "e": s + (i + 1) * d, "p": 1} for i, w in enumerate(ws)]}
+    doc = {"analysis": {"duration": 20.0, "events": {"scenes": [], "freezes": []},
+                        "motion_per_sec": [10] * 9 + [30, 30, 30] + [10] * 3 + [10, 10, 10] + [10, 10, 0]},
+           "transcript": {"segments": [seg(0.3, 2, "Haydi bakın kayacağım."), seg(2.2, 8.6, "Dikkat et aşağıda kar var."),
+                                       seg(12.5, 15.4, "Bakalım bu da benden."), seg(18.8, 19.9, "Akşama kadar buradayız.")]}}
+    cuts = {round(c["start"]): c for c in cut_suggestions(doc)}
+    assert cuts[9]["confidence"] == "düşük" and "aksiyon" in cuts[9]["detail"]
+    assert cuts[16]["confidence"] == "orta"   # hareket ortalama düzeyde: öneri kalır ama yüksek güven yok
